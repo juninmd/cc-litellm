@@ -2,6 +2,13 @@
 
 <!-- Written by release-please from Conventional Commits (see RELEASING.md). Edit the release PR, not this file. -->
 
+## [0.14.0](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.13.1...litellm-key--v0.14.0) (2026-12-14)
+
+
+### Added
+
+* **litellm-key:** model plan to reach the reset, failures by model, cache drop and admin attention list ([#48](https://github.com/juninmd/cc-litellm/issues/48)) ([cb74d68](https://github.com/juninmd/cc-litellm/commit/cb74d687dc5f3c0153dd4029834e503bbc977806))
+
 ## [0.13.1](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.13.0...litellm-key--v0.13.1) (2026-11-19)
 
 
