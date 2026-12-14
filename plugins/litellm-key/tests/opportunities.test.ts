@@ -8,6 +8,7 @@ import { isFailing, usageOver, worstModel } from '../hooks/history'
 import { plan, planRow } from '../hooks/plan'
 import { usageFacts, usageReport } from '../hooks/report-usage'
 import { day, model, usageOf } from './history-fixtures'
+import { near } from './near'
 import { NOW, snapshotOf } from './support'
 
 const DAY_MS = 86_400_000
@@ -80,8 +81,8 @@ describe('cacheDrop: the prompt cache stopped saving', () => {
   test('is today against the days before, when today read far less from the cache', () => {
     const drop = cacheDrop(week(410_000))
 
-    expect(drop?.today).toBeCloseTo(0.41)
-    expect(drop?.usual).toBeCloseTo(0.85)
+    near(drop?.today, 0.41)
+    near(drop?.usual, 0.85)
     expect(drop && cacheDropText(drop)).toBe('today 41% of input, against 85% the days before: each request costs more')
   })
 

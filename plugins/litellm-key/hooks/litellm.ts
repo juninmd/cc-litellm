@@ -36,8 +36,8 @@ export type FetchRequest = {
   previous: Snapshot | null
 }
 
-// What describeError says of a host that no path on it can reach.
-const HOST_DOWN = ['connection refused', 'host not found', 'TLS certificate problem']
+// What describeError says of an answer that was slow or dropped on one path, which another path may not share.
+const PATH_MAY_HANG = [/^no answer within /, /^connection reset$/]
 const DENIED = 'not readable with this key'
 
 /** An optional read the proxy refused to this key (401 or 403): a fact about the key, not a failure of the proxy. */
@@ -86,9 +86,9 @@ export const fetchSnapshot = async (request: FetchRequest): Promise<Fetched> => 
           hint: 'Check that the proxy is running and that ANTHROPIC_BASE_URL points at it.',
         }),
       )
-      // Every candidate root is on the same host: a host that refuses, is not found or fails TLS fails them all. A
-      // timeout or a reset on a pass-through route says nothing of the proxy root, so the next candidate is still tried.
-      if (HOST_DOWN.includes(said)) {
+      // Every candidate root is on the same host, so an error that is not a slow or dropped answer fails them all. A
+      // timeout or a reset on a pass-through route says nothing of the proxy root: the next candidate is still tried.
+      if (!PATH_MAY_HANG.some(pattern => pattern.test(said))) {
         break
       }
       continue
