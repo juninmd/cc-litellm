@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="Version 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -350,6 +350,7 @@ Alle Optionen sind optional (Claude Code meldet bei der Installation, sie seien 
 | `show_toasts` | `yes` | Die Toasts, die vor dem Budget, dem Tagesalarm, einem ablaufenden Key und einem ausfallenden Proxy warnen. Aus bleiben die Warnungen in der Statuszeile und im Panel. |
 | `show_status_line` | `yes` | Die Zeile unter dem Prompt. |
 | `show_speed` | `yes` | Zeigt, wie schnell das Modell antwortet, am Anfang der Statuszeile (`⚡ 42 tok/s · …`), **live, während die Antwort eintrifft**: der eingetroffene Text (4 Zeichen ≈ 1 Token) über die Zeit seit dem ersten Stück; am Ende des Schritts zählt die echte Zahl der Ausgabe-Tokens. Es erscheint nichts, bis es etwas zu messen gibt, und eine Geschwindigkeit, die älter als 2 Minuten ist, wird entfernt. `/litellm debug` zeigt auch den Durchschnitt der Sitzung. |
+| `show_context` | `yes` | Zeigt in der Statuszeile, wie voll das Kontextfenster des Modells ist (`🧠 84k/200k 42%`): was der letzte Schritt gelesen hat (Eingabe und gecachte Eingabe) plus was er geschrieben hat, gemessen am Fenster des Modells aus den Preisen des Proxys (`max_input_tokens`). Ohne Fenster für das Modell nur die belegten Tokens (`🧠 84k`). Braucht die Statuszeile; `/litellm debug` zeigt es auch. |
 | `show_related` | `yes` | `/user/info` und `/team/info` lesen: Auch diese Budgets können Requests blockieren. |
 | `show_usage` | `yes` | `/user/daily/activity` (ein Beta-Endpunkt von LiteLLM) lesen: die Nutzung der letzten 30 Tage, auf die sich die Tabs Usage und Models, die Berichte, die Runway und der Tagesalarm stützen. |
 | `compact_pane` | `no` | Kompaktes Panel über dem Prompt in schmalen Terminals (74 bis 121 Spalten): ein Balken pro Zeile, Fakten nebeneinander. |

@@ -4,7 +4,7 @@ import type { MetricName, Snapshot } from '../types'
 import { plot } from './chart'
 import { money, plural, sparkline, truncate } from './format'
 import type { Mover } from './history'
-import { COMPARABLE, metricOf, nextMetric, usageCompare, usageOver } from './history'
+import { COMPARABLE, isFailing, metricOf, nextMetric, usageCompare, usageOver } from './history'
 import type { DashboardProps } from './pane-props'
 import type { Ui } from './parts'
 import type { Layout } from './parts-tabs'
@@ -221,7 +221,13 @@ export const usageTab = (ui: Ui, props: DashboardProps, snapshot: Snapshot, layo
               <Box flexShrink={1}>
                 <Text dimColor wrap="truncate-end">
                   {`${money(item.spend)}${moverText(movers.get(item.model))} · ${plural(item.requests, 'request')}`}
+                  {item.failed > 0 && !isFailing(item) ? ` · ${item.failed} failed` : ''}
                 </Text>
+                {isFailing(item) && (
+                  <Text color="warning" wrap="truncate-end">
+                    {` ✖ ${item.failed} failed (${Math.round((item.failed / Math.max(1, item.requests)) * 100)}%)`}
+                  </Text>
+                )}
               </Box>
             </Box>
           ))}

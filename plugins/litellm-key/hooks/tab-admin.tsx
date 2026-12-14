@@ -1,7 +1,7 @@
 import type { RenderElement } from 'claude-code'
 
-import type { AdminView } from '../types'
-import { clock, money, truncate } from './format'
+import type { AdminAttention, AdminView } from '../types'
+import { clock, money, truncate, until } from './format'
 import type { DashboardProps } from './pane-props'
 import type { Ui } from './parts'
 import type { Layout } from './parts-tabs'
@@ -11,6 +11,16 @@ const GRANT = 10
 
 const cap = (spend: number, limit: number | null): string => (limit === null ? `${money(spend)} · no cap` : `${money(spend)} / ${money(limit)} (${limit === 0 ? '∞' : Math.round((spend / limit) * 100)}%)`)
 
+// How much longer an expiring key is given by its button.
+const EXTEND = '30d'
+
+/** Why a key needs a look, in a few words. */
+const why = (key: AdminAttention, now: number): string =>
+  key.reason === 'spent' ? 'spent up' : key.reason === 'near' ? 'near its cap' : `expires ${until(key.expiresAt, now) ?? 'soon'}`
+
+const attentionLine = (key: AdminAttention, now: number): string =>
+  `${key.alias ?? key.hash.slice(0, 8)}  ${cap(key.spend, key.limit)} · ${why(key, now)}`
+
 /** What the tab says as text: the same lists, for Copy and for a pane that cannot be drawn. */
 export const adminText = (view: AdminView | null): string => {
   if (view === null) {
@@ -18,6 +28,7 @@ export const adminText = (view: AdminView | null): string => {
   }
 
   return [
+    ...(view.attention.length > 0 ? ['Needs attention', ...view.attention.map(key => `  ${attentionLine(key, view.at)}`)] : []),
     `Keys (${view.keyTotal}, top by spend)`,
     ...view.keys.map(key => `  ${key.alias ?? key.hash.slice(0, 8)}  ${cap(key.spend, key.limit)}${key.isBlocked ? '  blocked' : ''}`),
     'Teams',
@@ -50,6 +61,26 @@ export const adminTab = (ui: Ui, props: DashboardProps, layout: Layout): RenderE
   return (
     <Box flexDirection="column">
       {admin?.failure && <Text color="warning">⚠ Showing the last reading: {admin.failure}</Text>}
+      {view.attention.length > 0 && (
+        <Box flexDirection="column" marginBottom={gap}>
+          {heading(ui, `Needs attention · ${view.attention.length}`, columns)}
+          {view.attention.map(key => (
+            <Box key={`attention-${key.hash}`} gap={1}>
+              <Box flexShrink={1}>
+                <Text wrap="truncate-end">
+                  <Text color={key.reason === 'spent' ? 'error' : 'warning'}>{key.reason === 'spent' ? '✖' : '▲'}</Text>{' '}
+                  <Text bold>{truncate(key.alias ?? key.hash.slice(0, 8), 20)}</Text> {cap(key.spend, key.limit)} · {why(key, view.at)}
+                </Text>
+              </Box>
+              {key.reason === 'expiring' ? (
+                <Button label={`Renew ${EXTEND}`} plain onPress={() => props.onAdminDo('key', `set ${key.hash} --expires ${EXTEND}`)} />
+              ) : (
+                <Button label={`+$${GRANT}`} plain onPress={() => props.onAdminDo('grant', `${GRANT} --key ${key.hash}`)} />
+              )}
+            </Box>
+          ))}
+        </Box>
+      )}
       {heading(ui, `Keys · ${view.keyTotal}, top by spend`, columns)}
       {view.keys.map(key => (
         <Box key={`key-${key.hash}`} gap={1}>

@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="版本 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="版本 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -350,6 +350,7 @@ claude -p "/litellm csv 30" > usage.csv
 | `show_toasts` | `yes` | 就预算、每日提醒、即将过期的密钥和出故障的代理发出提醒的 toast。关闭后，提醒只保留在状态栏和面板中。 |
 | `show_status_line` | `yes` | 输入框下方的那一行状态栏。 |
 | `show_speed` | `yes` | 在状态行开头显示模型的响应速度(`⚡ 42 tok/s · …`),**回答流式返回时实时更新**:已到达的文本(4 个字符≈1 个 token)除以自第一个片段起的时间,步骤结束时改用真实的输出 token 数。没有可测量的内容时不显示,超过 2 分钟的速度会被移除。`/litellm debug` 还会显示本次会话的平均值。 |
+| `show_context` | `yes` | 在状态行显示模型上下文窗口的占用（`🧠 84k/200k 42%`）：上一步读取的（输入与缓存输入）加上写出的，相对于代理模型价格中的窗口（`max_input_tokens`）。代理没有给出该模型的窗口时，只显示已用 token（`🧠 84k`）。需要状态行；`/litellm debug` 也会显示。 |
 | `show_related` | `yes` | 读取 `/user/info` 和 `/team/info`：这些预算同样可能拦截请求。 |
 | `show_usage` | `yes` | 读取 `/user/daily/activity`（LiteLLM 的一个 beta 端点），获得最近 30 天的用量，Usage 和 Models 标签页、各类报告、runway 以及每日提醒都以它为依据。 |
 | `compact_pane` | `no` | 在窄终端（74 到 121 列）中使用输入框上方的紧凑面板：每行一个用量条，各项信息并排显示。 |

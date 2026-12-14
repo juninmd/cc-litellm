@@ -22,7 +22,18 @@
       "package-name": "litellm-key",
       "extra-files": [
         { "type": "json", "path": "plugins/litellm-key/.claude-plugin/plugin.json", "jsonpath": "$.version" },
-        { "type": "json", "path": ".claude-plugin/marketplace.json", "jsonpath": "$.plugins[?(@.name=='litellm-key')].version" }
+        { "type": "json", "path": ".claude-plugin/marketplace.json", "jsonpath": "$.plugins[?(@.name=='litellm-key')].version" },
+        { "type": "generic", "path": "README.md" },
+        { "type": "generic", "path": "docs/i18n/README.de.md" },
+        { "type": "generic", "path": "docs/i18n/README.es.md" },
+        { "type": "generic", "path": "docs/i18n/README.fr.md" },
+        { "type": "generic", "path": "docs/i18n/README.hi.md" },
+        { "type": "generic", "path": "docs/i18n/README.it.md" },
+        { "type": "generic", "path": "docs/i18n/README.ja.md" },
+        { "type": "generic", "path": "docs/i18n/README.pt-BR.md" },
+        { "type": "generic", "path": "docs/i18n/README.ru.md" },
+        { "type": "generic", "path": "docs/i18n/README.tr.md" },
+        { "type": "generic", "path": "docs/i18n/README.zh-CN.md" }
       ]
     }
   }

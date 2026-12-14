@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="संस्करण 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="संस्करण 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -353,6 +353,7 @@ Plugin वही URL और key पढ़ता है जो Claude Code इस
 | `show_toasts` | yes | वे toasts जो budget, daily alert, expiry के क़रीब पहुँची key और failing proxy के बारे में warn करते हैं। बंद होने पर warnings status line और pane में ही रहती हैं। |
 | `show_status_line` | yes | Prompt के नीचे की line। |
 | `show_speed` | `yes` | model के जवाब की गति status line की शुरुआत में दिखाता है (`⚡ 42 tok/s · …`), **जवाब आते समय live**: आया हुआ text (4 अक्षर ≈ 1 token) पहले टुकड़े के बाद के समय से भाग दिया जाता है; step ख़त्म होने पर असली output-token गिनती मानी जाती है। जब तक कुछ मापने को न हो, कुछ नहीं दिखता, और 2 मिनट से पुरानी गति हटा दी जाती है। `/litellm debug` session का औसत भी दिखाता है। |
+| `show_context` | `yes` | status line में दिखाता है कि model की context window कितनी भरी है (`🧠 84k/200k 42%`): पिछले step ने जो पढ़ा (input और cached input) और जो लिखा, proxy की model prices में दी window (`max_input_tokens`) के मुकाबले। window न मिले तो सिर्फ़ इस्तेमाल हुए tokens (`🧠 84k`)। status line ज़रूरी है; `/litellm debug` भी दिखाता है। |
 | `show_related` | yes | `/user/info` और `/team/info` पढ़ें: वे budgets भी requests को block कर सकते हैं। |
 | `show_usage` | yes | `/user/daily/activity` (LiteLLM का एक beta endpoint) पढ़ें: पिछले 30 दिनों का usage, जिस पर Usage और Models tabs, reports, runway और daily alert टिके हैं। |
 | `compact_pane` | no | संकरे terminals (74 से 121 columns) में prompt के ऊपर compact pane: हर line पर एक meter, facts अगल-बगल। |

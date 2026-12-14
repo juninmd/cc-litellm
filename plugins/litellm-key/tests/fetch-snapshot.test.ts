@@ -67,7 +67,7 @@ describe('fetchSnapshot', () => {
 
     expect(result.ok).toBe(true)
     expect(result.ok && result.snapshot.team).toBeNull()
-    expect(result.ok && result.snapshot.notes).toEqual(['team budget unavailable: /team/info answered 403'])
+    expect(result.ok && result.snapshot.notes).toEqual(['team budget not readable with this key (/team/info answered 403)'])
   })
 
   test('honours the switches', async () => {

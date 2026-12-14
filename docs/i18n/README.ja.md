@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289 検証済み" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="バージョン 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="バージョン 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -353,6 +353,7 @@ URL がパススルーのルート(`/anthropic`、`/bedrock`、`/v1` など)で�
 | `show_toasts` | `yes` | 予算、日次アラート、期限が近いキー、応答しないプロキシを知らせるトースト。オフにすると、警告はステータスラインとペインだけに表示される。 |
 | `show_status_line` | `yes` | プロンプトの下の行。 |
 | `show_speed` | `yes` | モデルの応答速度をステータス行の先頭に表示する(`⚡ 42 tok/s · …`)。**応答が届く間はリアルタイム**で、届いたテキスト(4文字≒1トークン)を最初の断片からの経過時間で割り、ステップ終了時は実際の出力トークン数で確定する。測るものがない間は何も表示せず、2分より古い速度は消える。`/litellm debug` にはセッション平均も出る。 |
+| `show_context` | `yes` | モデルのコンテキストウィンドウの使用量をステータスラインに表示します（`🧠 84k/200k 42%`）。直前のステップが読んだ分（入力とキャッシュ入力）と書いた分の合計を、プロキシのモデル価格にあるウィンドウ（`max_input_tokens`）と比べます。ウィンドウが分からないモデルでは使用中のトークンだけを表示します（`🧠 84k`）。ステータスラインが必要です。`/litellm debug` でも表示されます。 |
 | `show_related` | `yes` | `/user/info` と `/team/info` を読む。それらの予算でもリクエストがブロックされうるため。 |
 | `show_usage` | `yes` | `/user/daily/activity`(LiteLLM のベータ版エンドポイント)を読み、直近 30 日間の使用状況を取得する。Usage タブと Models タブ、レポート、runway、日次アラートがこれを土台にしている。 |
 | `compact_pane` | `no` | 狭いターミナル(74〜121 桁)で、プロンプト上のペインをコンパクトにする。1 行に 1 メーター、情報は横並び。 |

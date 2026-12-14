@@ -234,6 +234,6 @@ describe('details', () => {
   test('lists the notes of the reading last', async () => {
     const snapshot = await snapshotOf({ ...standardRoutes(), '/team/info': reply(403, { detail: 'nope' }) })
 
-    expect(detailsText(snapshot, NOW, 60).split('\n').slice(-2)).toEqual(['Notes', '  team budget unavailable: /team/info answered 403'])
+    expect(detailsText(snapshot, NOW, 60).split('\n').slice(-2)).toEqual(['Notes', '  team budget not readable with this key (/team/info answered 403)'])
   })
 })

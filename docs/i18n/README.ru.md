@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Версия 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="Версия 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -353,6 +353,7 @@ claude -p "/litellm csv 30" > usage.csv
 | `show_toasts` | да | Тосты, которые предупреждают о бюджете, о дневном оповещении, об истекающем ключе и о сбое прокси. Если выключить, предупреждения остаются в строке состояния и в панели. |
 | `show_status_line` | да | Строка под промптом. |
 | `show_speed` | `yes` | Показывает скорость ответа модели в начале строки состояния (`⚡ 42 tok/s · …`) **в реальном времени, пока приходит ответ**: полученный текст (4 символа ≈ 1 токен) за время с первого фрагмента, а в конце шага берётся реальное число выходных токенов. Пока нечего измерять, ничего не показывается, а скорость старше 2 минут убирается. `/litellm debug` показывает ещё и среднее за сессию. |
+| `show_context` | `yes` | Показывает в строке состояния, насколько заполнено контекстное окно модели (`🧠 84k/200k 42%`): что прочитал последний шаг (ввод и кэшированный ввод) плюс что он написал, относительно окна модели из цен прокси (`max_input_tokens`). Если окно модели неизвестно, показываются только используемые токены (`🧠 84k`). Нужна строка состояния; `/litellm debug` тоже это показывает. |
 | `show_related` | да | Читать `/user/info` и `/team/info`: эти бюджеты тоже могут блокировать запросы. |
 | `show_usage` | да | Читать `/user/daily/activity` (бета-эндпоинт LiteLLM): использование за последние 30 дней, на котором держатся вкладки Usage и Models, отчёты, runway и дневное оповещение. |
 | `compact_pane` | нет | Компактная панель над промптом в узких терминалах (от 74 до 121 колонки): одна шкала на строку, сведения в ряд. |

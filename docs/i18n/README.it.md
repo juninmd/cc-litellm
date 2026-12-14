@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Versione 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="Versione 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -350,6 +350,7 @@ Tutte le opzioni sono facoltative (all'installazione Claude Code dice che sono "
 | `show_toasts` | sì | I toast che avvisano del budget, dell'avviso giornaliero, di una chiave in scadenza e di un proxy che non funziona. Disattivati, gli avvisi restano nella barra di stato e nel pannello. |
 | `show_status_line` | sì | La riga sotto il prompt. |
 | `show_speed` | `yes` | Mostra la velocità di risposta del modello all'inizio della riga di stato (`⚡ 42 tok/s · …`), **dal vivo mentre la risposta arriva**: il testo arrivato (4 caratteri ≈ 1 token) sul tempo dal primo pezzo; a fine passo vale il conteggio reale dei token in uscita. Non appare nulla finché non c'è qualcosa da misurare, e una velocità più vecchia di 2 minuti viene tolta. `/litellm debug` mostra anche la media della sessione. |
+| `show_context` | `yes` | Mostra nella riga di stato quanto è piena la finestra di contesto del modello (`🧠 84k/200k 42%`): ciò che l'ultimo passo ha letto (input e input in cache) più ciò che ha scritto, sulla finestra del modello nei prezzi del proxy (`max_input_tokens`). Senza finestra per il modello, solo i token in uso (`🧠 84k`). Richiede la riga di stato; anche `/litellm debug` lo mostra. |
 | `show_related` | sì | Legge `/user/info` e `/team/info`: anche quei budget possono bloccare le richieste. |
 | `show_usage` | sì | Legge `/user/daily/activity` (un endpoint beta di LiteLLM): gli ultimi 30 giorni di utilizzo, su cui si basano le schede Usage e Models, i report, il runway e l'avviso giornaliero. |
 | `compact_pane` | no | Pannello compatto sopra il prompt nei terminali stretti (da 74 a 121 colonne): un indicatore per riga, informazioni affiancate. |

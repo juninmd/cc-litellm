@@ -7,7 +7,7 @@ import { runwayAlert } from './runway'
 import type { Row } from './summary'
 import { budgetText, meters, oneLine } from './summary'
 
-const PACE_LABELS = ['Runway', 'Allowance', 'Headroom', 'Today', 'Session']
+const PACE_LABELS = ['Runway', 'Allowance', 'Plan', 'Headroom', 'Today', 'Cache', 'Session']
 
 /**
  * Where the budget stands and where it is heading, as text: the runway, what it can spend a day to last until the reset

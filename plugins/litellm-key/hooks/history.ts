@@ -66,7 +66,10 @@ export const totalsOf = (days: readonly ActivityDay[]): Totals => {
         model: item.model,
         spend: (held?.spend ?? 0) + item.spend,
         requests: (held?.requests ?? 0) + item.requests,
+        failed: (held?.failed ?? 0) + item.failed,
         tokens: (held?.tokens ?? 0) + item.tokens,
+        inputTokens: (held?.inputTokens ?? 0) + item.inputTokens,
+        outputTokens: (held?.outputTokens ?? 0) + item.outputTokens,
       })
     }
     if (day.spend > (peak?.spend ?? 0)) {
@@ -90,6 +93,18 @@ export const totalsOf = (days: readonly ActivityDay[]): Totals => {
     activeDays: days.filter(day => day.spend > 0 || day.requests > 0).length,
   }
 }
+
+/** A model fails often enough to name once this share of its requests failed, and at least this many. */
+export const FAILING_SHARE = 0.05
+const FAILING_MIN = 3
+
+/** Whether a model's failures are worth a mark: a few in a few hundred requests are noise. */
+export const isFailing = (item: UsageModel): boolean =>
+  item.failed >= FAILING_MIN && item.failed / Math.max(1, item.requests) >= FAILING_SHARE
+
+/** The model that failed most in a stretch, when it failed often enough to name. */
+export const worstModel = (totals: Totals): UsageModel | null =>
+  totals.models.filter(isFailing).sort((a, b) => b.failed - a.failed || byName(a.model, b.model))[0] ?? null
 
 /** Totals over the last `count` days of the history (all of it when it is shorter). */
 export const usageOver = (usage: Usage, count: number): Totals => totalsOf(usage.history.slice(-Math.max(1, count)))

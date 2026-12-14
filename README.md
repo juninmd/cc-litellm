@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="Version 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -41,8 +41,8 @@ This repository is a plugin marketplace (`cc-litellm`) with one plugin: [`litell
 | --- | --- | --- |
 | 👀 **Watch** | **Status line** under the prompt, always visible | `⚠ litellm-key: 86% of budget · $30.00 of $35.00 · resets in 27d (30d)` |
 | | **`/litellm` pane** | meters for key, team, user and **team-member** budgets, the user's **role**, limits, expiry, models, 7-day sparkline, **top models** of the week, and a **runway** forecast; refreshes itself |
-| | **Pane tabs** | **Usage** (spend, requests or tokens per day as bars over 7, 14 or 30 days, a day to pick, how each model moved), **Models** (what each spent, a filter, a sort), **Details** (the key's fields, LiteLLM's version and database, latency), **Ping** (press `p`: every endpoint timed, latency average, best, worst and a sparkline of the last pings) |
-| | **Guidance** | **Allowance** (what to spend a day to last until the reset), **Headroom** (how many more requests the cap holds), **Today** against the usual day, **Session** (what this Claude Code session spent, and at what rate) |
+| | **Pane tabs** | **Usage** (spend, requests or tokens per day as bars over 7, 14 or 30 days, a day to pick, how each model moved and which one is failing), **Models** (what each spent, a filter, a sort), **Details** (the key's fields, LiteLLM's version and database, latency), **Ping** (press `p`: every endpoint timed, latency average, best, worst and a sparkline of the last pings) |
+| | **Guidance** | **Allowance** (what to spend a day to last until the reset), **Plan** (when the budget will not last, the model that would make it: the week repriced at each model the key may call), **Headroom** (how many more requests the cap holds), **Today** against the usual day, **Cache** (a warning when today read far less of its input from the prompt cache than the days before), **Session** (what this Claude Code session spent, and at what rate) |
 | | **Toasts** | at 80% (configurable), 95%, 100%; key about to expire; key blocked or expired; today over your **daily alert**. Once per budget window, even across sessions |
 | | **Over-budget banner** | a red band above the prompt that **stays for as long as a budget is spent up** (key, user, team, window or model) and leaves only when the numbers are normal again |
 | 📊 **Report** | **`/litellm pace`**, `usage`, `compare`, `day`, `status` | where the budget is heading, the days and models as tables, what changed against the days before, one day by model |
@@ -245,6 +245,10 @@ The pane adapts to the space: beside the conversation (full screen, from 110 col
 
 **Runway.** The `Runway` row (in the pane and in `/litellm info`) sets the pace of the last 7 days (fewer for a key younger than that, never fewer than one) against the cap: `lasts until the reset at $2.18/day`, or `out in 2d 6h at $2.18/day · resets in 6d 12h` when the budget would run out first. The status line adds `out in 2d 6h at this pace` only when that is coming: before the reset, or within 3 days for a key with no reset. A key with no cap, one already spent up, and one whose reset is due get no forecast.
 
+**Plan.** When the runway runs out before the reset, a `Plan` row (in the pane and in `/litellm pace`) says which model would have made the week last: the week's input and output tokens, model by model, repriced at each model the key may call (from `/model_group/info`), and scaled by what the week really cost against what the list prices say, so caching and discounts carry over. It names the dearest model that lasts (`claude-haiku-4-5 for the rest lasts until the reset (~$0.86/day)`), or, when none does, the cheapest and when it runs out. It needs a price for every model the week used, and the proxy's split of tokens per model; without them there is no plan rather than a wrong one.
+
+**Failures and the cache.** The Usage tab counts failed requests per model: a model that failed 5% of its requests or more (and at least 3) gets a `✖` with its count, and the `Failed` line names the model that failed most. A `Cache` line appears when today read far less of its input from the prompt cache than the week before (20 points or more, on a cache that usually reads 40% or more): every request then costs more, often because a system prompt changes each turn.
+
 <p align="center">
   <img src="docs/evidence/runway.png" alt="The pane for a key on course to run out: the Runway row and the status line warn, and the week is split by model" width="92%">
 </p>
@@ -263,7 +267,7 @@ The pane adapts to the space: beside the conversation (full screen, from 110 col
   <img src="docs/evidence/ping.png" alt="The Ping tab" width="92%">
 </p>
 
-**Admin** (`6`) appears when the key is a proxy admin (`user_role: proxy_admin`) or `litellm_admin_key` is set. It lists the keys that spent most, the teams, and what each model spent across the whole proxy, and every row has buttons: **Block**/**Unblock** a key and **+$10** for a key or a team. A press goes through the same preview and native confirmation as `/litellm key block` and `/litellm grant`, then the lists are read again.
+**Admin** (`6`) appears when the key is a proxy admin (`user_role: proxy_admin`) or `litellm_admin_key` is set. First it lists the keys that **need attention**, whatever they spent: spent up, at 80% of their cap or more, or expiring within 7 days (a key an admin blocked is left out), with **+$10** or **Renew 30d** beside each. Then the keys that spent most, the teams, and what each model spent across the whole proxy, and every row has buttons: **Block**/**Unblock** a key and **+$10** for a key or a team. A press goes through the same preview and native confirmation as `/litellm key block` and `/litellm grant`, then the lists are read again.
 
 <p align="center">
   <img src="docs/evidence/admin-tab.png" alt="The Admin tab" width="92%">

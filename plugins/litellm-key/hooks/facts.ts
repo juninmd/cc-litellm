@@ -1,6 +1,8 @@
 import type { Snapshot } from '../types'
+import { cacheDrop, cacheDropText } from './cache'
 import { compact, money, plural, sparkline, until } from './format'
 import { allowanceRow, headroomText, sessionText, todayRow } from './guidance'
+import { plan, planRow } from './plan'
 import { runway, runwayRow } from './runway'
 import type { ModelShare } from './parts'
 import type { Row, Tone } from './summary'
@@ -108,6 +110,10 @@ export const facts = (snapshot: Snapshot, now: number): Row[] => {
   const room = allowanceRow(snapshot, now)
 
   add('Allowance', room && room.text, room?.tone)
+  const better = plan(snapshot, now)
+  const planned = better && planRow(better, now)
+
+  add('Plan', planned && planned.text, planned?.tone)
   add('Headroom', headroomText(snapshot))
   add('Models', `${modelsText(snapshot)}${snapshot.models ? ` (${snapshot.models.length})` : ''}`)
   if (key.lifetimeSpend !== null && key.lifetimeSpend > key.budget.spend + 0.005) {
@@ -116,6 +122,9 @@ export const facts = (snapshot: Snapshot, now: number): Row[] => {
   const today = todayRow(snapshot, now)
 
   add('Today', today && today.text, today?.tone)
+  const drop = snapshot.usage && snapshot.key.keyHash !== null ? cacheDrop(snapshot.usage) : null
+
+  add('Cache', drop && cacheDropText(drop), 'warn')
   add('Last 7 days', usageText(snapshot))
   add('Top models', topModelsText(snapshot))
   add('Session', snapshot.session && sessionText(snapshot.session, now))

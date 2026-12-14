@@ -60,7 +60,7 @@ describe('prices in the snapshot', () => {
     const snapshot = await snapshotOf({ ...standardRoutes(), '/model_group/info': reply(403, { error: { message: 'no' } }) })
 
     expect(snapshot.prices).toBeNull()
-    expect(snapshot.notes.join(' ')).toContain('model prices unavailable')
+    expect(snapshot.notes.join(' ')).toContain('model prices not readable with this key (/model_group/info answered 403)')
   })
 })
 

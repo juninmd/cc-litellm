@@ -36,6 +36,22 @@ export type FetchRequest = {
   previous: Snapshot | null
 }
 
+// What describeError says of an answer that was slow or dropped on one path, which another path may not share.
+const PATH_MAY_HANG = [/^no answer within /, /^connection reset$/]
+const DENIED = 'not readable with this key'
+
+/** An optional read the proxy refused to this key (401 or 403): a fact about the key, not a failure of the proxy. */
+class Denied extends Error {
+  constructor(
+    readonly path: string,
+    readonly status: number,
+  ) {
+    super(`${path} answered ${status}`)
+  }
+}
+
+const deniedNote = (label: string, denied: Denied): string => `${label} ${DENIED} (${denied.path} answered ${denied.status})`
+
 const PARTIAL_USAGE = 'usage history is partial: the proxy has more rows than one page holds'
 
 /** What the proxy says of itself is its own words: the key is never in them, and they stay short. */
@@ -63,12 +79,19 @@ export const fetchSnapshot = async (request: FetchRequest): Promise<Fetched> => 
     try {
       reply = await http(`${root}/key/info`, headers)
     } catch (error) {
+      const said = describeError(error, key)
+
       mismatches.push(
-        failure('network', `Could not reach ${hostOf(root)}: ${describeError(error, key)}`, now, {
+        failure('network', `Could not reach ${hostOf(root)}: ${said}`, now, {
           hint: 'Check that the proxy is running and that ANTHROPIC_BASE_URL points at it.',
         }),
       )
-      break
+      // Every candidate root is on the same host, so an error that is not a slow or dropped answer fails them all. A
+      // timeout or a reset on a pass-through route says nothing of the proxy root: the next candidate is still tried.
+      if (!PATH_MAY_HANG.some(pattern => pattern.test(said))) {
+        break
+      }
+      continue
     }
     const json = parse(reply.text)
 
@@ -116,6 +139,9 @@ export const fetchSnapshot = async (request: FetchRequest): Promise<Fetched> => 
     if (isOptional && reply.status === 404) {
       return null
     }
+    if (isOptional && (reply.status === 401 || reply.status === 403)) {
+      throw new Denied(path.split('?')[0] ?? path, reply.status)
+    }
     if (reply.status !== 200) {
       throw new Error(`${path.split('?')[0]} answered ${reply.status}`)
     }
@@ -127,10 +153,22 @@ export const fetchSnapshot = async (request: FetchRequest): Promise<Fetched> => 
     try {
       return await run()
     } catch (error) {
-      notes.push(`${label} unavailable: ${describeError(error, key)}`)
+      notes.push(error instanceof Denied ? deniedNote(label, error) : `${label} unavailable: ${describeError(error, key)}`)
 
       return undefined
     }
+  }
+  // A read this key may not make is asked again with the slow reads only, not on every tick: the answer will not change.
+  const unlessDenied = <T,>(label: string, run: () => Promise<T>): Promise<T | undefined> => {
+    const before = refreshSlow ? undefined : previous?.notes.find(note => note.startsWith(`${label} ${DENIED}`))
+
+    if (before !== undefined) {
+      notes.push(before)
+
+      return Promise.resolve(undefined)
+    }
+
+    return attempt(label, run)
   }
   // What the proxy says of itself is a courtesy: when it will not say, nothing is worth a note.
   const quiet = async <T>(run: () => Promise<T>): Promise<T | undefined> => {
@@ -145,10 +183,10 @@ export const fetchSnapshot = async (request: FetchRequest): Promise<Fetched> => 
   const wantUsage = request.wantUsage && keyInfo.userId !== null
   const [userBody, teamBody, models, usage, priceBody, proxy] = await Promise.all([
     wantRelated && keyInfo.userId
-      ? attempt('user budget', () => get(`/user/info?user_id=${encodeURIComponent(keyInfo.userId ?? '')}`, true))
+      ? unlessDenied('user budget', () => get(`/user/info?user_id=${encodeURIComponent(keyInfo.userId ?? '')}`, true))
       : Promise.resolve(null),
     wantRelated && keyInfo.teamId
-      ? attempt('team budget', () => get(`/team/info?team_id=${encodeURIComponent(keyInfo.teamId ?? '')}&key_limit=1`, true))
+      ? unlessDenied('team budget', () => get(`/team/info?team_id=${encodeURIComponent(keyInfo.teamId ?? '')}&key_limit=1`, true))
       : Promise.resolve(null),
     refreshSlow
       ? attempt('model list', async () => parseModels(await get('/v1/models')))

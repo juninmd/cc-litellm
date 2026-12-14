@@ -49,8 +49,8 @@ describe('usageOver', () => {
     const { models } = usageOver(usage, 3)
 
     expect(models).toEqual([
-      { model: 'claude-opus-4-1', spend: 6, requests: 5, tokens: 4500 },
-      { model: 'claude-sonnet-4-5', spend: 4, requests: 5, tokens: 3800 },
+      { model: 'claude-opus-4-1', spend: 6, requests: 5, failed: 0, tokens: 4500, inputTokens: 3600, outputTokens: 900 },
+      { model: 'claude-sonnet-4-5', spend: 4, requests: 5, failed: 0, tokens: 3800, inputTokens: 3040, outputTokens: 760 },
     ])
   })
 
