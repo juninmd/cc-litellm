@@ -174,7 +174,10 @@ const perMillion = (perToken: unknown): number | null => {
   return value === null ? null : Math.round(value * 1e10) / 1e4
 }
 
-/** /model_group/info answers for every model of the proxy, whatever the key may call: `allowed` narrows it. */
+/**
+ * /model_group/info answers for every model of the proxy, whatever the key may call: `allowed` narrows it. An empty list
+ * narrows nothing: to LiteLLM a key with no models listed may call them all.
+ */
 export const parseModelPrices = (body: unknown, allowed: readonly string[] | null): Record<string, ModelPrice> | null => {
   if (!isObject(body) || !Array.isArray(body.data)) {
     return null
@@ -184,7 +187,7 @@ export const parseModelPrices = (body: unknown, allowed: readonly string[] | nul
   for (const item of body.data) {
     const name = isObject(item) ? str(item.model_group) : null
 
-    if (isObject(item) && name !== null && (allowed === null || allowed.includes(name))) {
+    if (isObject(item) && name !== null && (allowed === null || allowed.length === 0 || allowed.includes(name))) {
       prices[name] = {
         input: perMillion(item.input_cost_per_token),
         output: perMillion(item.output_cost_per_token),

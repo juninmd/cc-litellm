@@ -100,12 +100,24 @@ export const parseUsage = (body: unknown, days: readonly string[]): Usage | null
       }
       const held = day.models.find(item => item.model === model)
 
+      const did = {
+        spend: modelSpend,
+        requests,
+        failed: amount(own.failed_requests),
+        tokens: amount(own.total_tokens),
+        inputTokens: amount(own.prompt_tokens),
+        outputTokens: amount(own.completion_tokens),
+      }
+
       if (held) {
-        held.spend += modelSpend
-        held.requests += requests
-        held.tokens += amount(own.total_tokens)
+        held.spend += did.spend
+        held.requests += did.requests
+        held.failed += did.failed
+        held.tokens += did.tokens
+        held.inputTokens += did.inputTokens
+        held.outputTokens += did.outputTokens
       } else {
-        day.models.push({ model, spend: modelSpend, requests, tokens: amount(own.total_tokens) })
+        day.models.push({ model, ...did })
       }
     }
   }

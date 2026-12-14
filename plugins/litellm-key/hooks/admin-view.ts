@@ -1,10 +1,47 @@
-import type { AdminView } from '../types'
-import type { Admin } from './admin'
+import type { AdminAttention, AdminView } from '../types'
+import type { Admin, KeyRow } from './admin'
 import { fail, listKeys, ok, request } from './admin'
 import type { Outcome } from './args'
 import { isObject, num, str } from './json'
 
 const TOP = 6
+const DAY_MS = 86_400_000
+// A key this close to its cap, or this close to expiring, will stop someone soon.
+const NEAR_SHARE = 0.8
+const EXPIRING_MS = 7 * DAY_MS
+const RANK: Record<AdminAttention['reason'], number> = { spent: 0, near: 1, expiring: 2 }
+
+/**
+ * The keys that will stop someone soon, whatever they spent: a key at 98% of a $5 cap is never among the biggest
+ * spenders. A key an admin blocked is left out (that stop was chosen), and so is one that expired already.
+ */
+export const needsAttention = (rows: readonly KeyRow[], now: number): AdminAttention[] =>
+  rows
+    .flatMap(row => {
+      if (row.isBlocked) {
+        return []
+      }
+      const share = row.limit !== null && row.limit > 0 ? row.spend / row.limit : null
+      const reason: AdminAttention['reason'] | null =
+        share !== null && share >= 1
+          ? 'spent'
+          : share !== null && share >= NEAR_SHARE
+            ? 'near'
+            : row.expiresAt !== null && row.expiresAt > now && row.expiresAt - now <= EXPIRING_MS
+              ? 'expiring'
+              : null
+
+      return reason === null
+        ? []
+        : [{ alias: row.alias, hash: row.hash, spend: row.spend, limit: row.limit, expiresAt: row.expiresAt, reason }]
+    })
+    .sort(
+      (a, b) =>
+        RANK[a.reason] - RANK[b.reason] ||
+        (b.limit ? b.spend / b.limit : 0) - (a.limit ? a.spend / a.limit : 0) ||
+        (a.expiresAt ?? Infinity) - (b.expiresAt ?? Infinity),
+    )
+    .slice(0, TOP)
 
 const listOf = (value: unknown, field: string): unknown[] =>
   Array.isArray(value) ? value : isObject(value) && Array.isArray(value[field]) ? value[field] : []
@@ -62,6 +99,7 @@ export const readAdminView = async (admin: Admin, now: number): Promise<Outcome<
       .slice(0, TOP)
       .map(row => ({ alias: row.alias, hash: row.hash, spend: row.spend, limit: row.limit, isBlocked: row.isBlocked, userId: row.userId, teamId: row.teamId })),
     keyTotal: keys.value.total,
+    attention: needsAttention(keys.value.rows, now),
     teams: teams.ok ? parseTeams(teams.value) : [],
     models: models.ok ? parseModelSpend(models.value) : [],
     modelCount: info.ok ? listOf(info.value, 'data').length : null,

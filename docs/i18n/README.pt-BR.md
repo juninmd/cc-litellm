@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Versão 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="Versão 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -353,6 +353,7 @@ Todas as opções são opcionais (o Claude Code avisa na instalação que elas e
 | `show_toasts` | sim | Os toasts que avisam do orçamento, do alerta diário, de uma chave que vai expirar e de um proxy que falha. Desligado, os avisos ficam na linha de status e no painel. |
 | `show_status_line` | sim | A linha abaixo do prompt. |
 | `show_speed` | `yes` | Mostra a velocidade da resposta do modelo no começo da linha de status (`⚡ 42 tok/s · …`), **ao vivo enquanto a resposta chega**: o texto que chega (4 caracteres ≈ 1 token) sobre o tempo desde o primeiro pedaço, e ao fim do passo vale a contagem real de tokens de saída. Nada aparece enquanto não há o que medir, e uma velocidade com mais de 2 minutos é retirada. `/litellm debug` mostra também a média da sessão. |
+| `show_context` | `yes` | Mostra na linha de status quanto da janela de contexto do modelo está em uso (`🧠 84k/200k 42%`): o que o último passo leu (entrada e entrada em cache) mais o que escreveu, sobre a janela do modelo nos preços do proxy (`max_input_tokens`). Sem janela para o modelo, mostra só os tokens em uso (`🧠 84k`). Precisa da linha de status; `/litellm debug` também mostra. |
 | `show_related` | sim | Lê `/user/info` e `/team/info`: esses orçamentos também podem bloquear requisições. |
 | `show_usage` | sim | Lê `/user/daily/activity` (um endpoint beta do LiteLLM): os últimos 30 dias de uso, em que se apoiam as abas Usage e Models, os relatórios, o runway e o alerta diário. |
 | `compact_pane` | não | Painel compacto acima do prompt em terminais estreitos (74 a 121 colunas): um medidor por linha, informações lado a lado. |

@@ -2,7 +2,15 @@ import type { ActivityDay, Usage, UsageModel } from '../types'
 import { utcDay } from '../hooks/format'
 import { NOW } from './support'
 
-export const model = (name: string, spend: number, requests = 1, tokens = 1000): UsageModel => ({ model: name, spend, requests, tokens })
+export const model = (name: string, spend: number, requests = 1, tokens = 1000, failed = 0): UsageModel => ({
+  model: name,
+  spend,
+  requests,
+  failed,
+  tokens,
+  inputTokens: tokens * 0.8,
+  outputTokens: tokens * 0.2,
+})
 
 export const day = (date: string, spend: number, models: UsageModel[] = []): ActivityDay => ({
   date,

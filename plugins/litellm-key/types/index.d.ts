@@ -74,7 +74,11 @@ export type UsageModel = {
   model: string
   spend: number
   requests: number
+  /** Requests of this model the proxy counted as failed: part of `requests`, not on top of them. */
+  failed: number
   tokens: number
+  inputTokens: number
+  outputTokens: number
 }
 
 /** What the key did on one day: a quiet day is all zeros. */
@@ -171,10 +175,22 @@ export type Failure = {
 export type ViewName = 'overview' | 'usage' | 'models' | 'details' | 'ping' | 'admin'
 
 /** What the Admin tab reads from the proxy with an admin key: the biggest spenders and what is spent where. */
+/** Why a key is on the Admin tab's list of keys that need a look. */
+export type AdminAttention = {
+  alias: string | null
+  hash: string
+  spend: number
+  limit: number | null
+  expiresAt: number | null
+  reason: 'spent' | 'near' | 'expiring'
+}
+
 export type AdminView = {
   at: number
   keys: { alias: string | null; hash: string; spend: number; limit: number | null; isBlocked: boolean; userId: string | null; teamId: string | null }[]
   keyTotal: number
+  /** Keys that will stop someone soon: spent up, near their cap, or about to expire. The most pressing first. */
+  attention: AdminAttention[]
   teams: { id: string; alias: string | null; spend: number; limit: number | null }[]
   models: { model: string; spend: number }[]
   modelCount: number | null

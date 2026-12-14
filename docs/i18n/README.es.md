@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Versión 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="Versión 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -353,6 +353,7 @@ Todas las opciones son opcionales (Claude Code avisa al instalar que están "not
 | `show_toasts` | sí | Los toasts que avisan del presupuesto, de la alerta diaria, de una clave que va a vencer y de un proxy que falla. Desactivados, los avisos quedan en la línea de estado y en el panel. |
 | `show_status_line` | sí | La línea bajo el prompt. |
 | `show_speed` | `yes` | Muestra la velocidad de respuesta del modelo al inicio de la línea de estado (`⚡ 42 tok/s · …`), **en vivo mientras llega la respuesta**: el texto que llega (4 caracteres ≈ 1 token) sobre el tiempo desde el primer fragmento, y al terminar el paso vale el recuento real de tokens de salida. No muestra nada hasta que hay algo que medir, y una velocidad de más de 2 minutos se retira. `/litellm debug` muestra además la media de la sesión. |
+| `show_context` | `yes` | Muestra en la línea de estado cuánto de la ventana de contexto del modelo está en uso (`🧠 84k/200k 42%`): lo que leyó el último paso (entrada y entrada en caché) más lo que escribió, sobre la ventana del modelo en los precios del proxy (`max_input_tokens`). Sin ventana para el modelo, solo los tokens en uso (`🧠 84k`). Necesita la línea de estado; `/litellm debug` también lo muestra. |
 | `show_related` | sí | Lee `/user/info` y `/team/info`: esos presupuestos también pueden bloquear solicitudes. |
 | `show_usage` | sí | Lee `/user/daily/activity` (un endpoint beta de LiteLLM): los últimos 30 días de uso, en los que se apoyan las pestañas Usage y Models, los informes, el runway y la alerta diaria. |
 | `compact_pane` | no | Panel compacto sobre el prompt en terminales estrechas (de 74 a 121 columnas): un medidor por línea, datos lado a lado. |

@@ -1,9 +1,10 @@
 import type { Snapshot } from '../types'
+import { cacheDrop, cacheDropText } from './cache'
 import { shortDate, weekday } from './calendar'
 import { compact, count, money, plural, truncate } from './format'
 import { eachText } from './guidance'
 import type { Totals } from './history'
-import { usageOver, usageTrend } from './history'
+import { usageOver, usageTrend, worstModel } from './history'
 import type { Row, Tone } from './summary'
 
 export const NO_HISTORY = 'No usage history: the proxy did not answer /user/daily/activity, or the key has no user.'
@@ -50,8 +51,19 @@ export const usageFacts = (snapshot: Snapshot, range: number): Row[] => {
 
   add('Spend', `${money(totals.spend)} · ${money(totals.average)}/day`)
   add('Requests', `${count(totals.requests)}${totals.requests > 0 ? ` · ${eachText(totals.spend, totals.requests)} each` : ''}`)
-  add('Failed', totals.failed > 0 ? `${plural(totals.failed, 'request')} (${(share * 100).toFixed(1)}%)` : null, 'warn')
+  const worst = worstModel(totals)
+
+  add(
+    'Failed',
+    totals.failed > 0
+      ? `${plural(totals.failed, 'request')} (${(share * 100).toFixed(1)}%)${worst ? ` · ${count(worst.failed)} on ${worst.model}` : ''}`
+      : null,
+    'warn',
+  )
   add('Tokens', totals.tokens > 0 ? `${compact(totals.tokens)} · ${tokensText(totals)}` : null)
+  const drop = cacheDrop(usage)
+
+  add('Cache', drop ? cacheDropText(drop) : null, 'warn')
   add('Peak day', totals.peak ? `${money(totals.peak.spend)} on ${weekday(totals.peak.date)} ${shortDate(totals.peak.date)}` : null)
   add('Active days', `${totals.activeDays} of ${totals.days.length}`)
   add('Trend', trend, trend?.startsWith('▲') ? 'warn' : 'ok')
@@ -91,8 +103,8 @@ export const dayDetail = (snapshot: Snapshot, date: string): DayDetail | null =>
 }
 
 /** A model's line in a report: its name, what it spent, its share of the whole and its requests. */
-export const modelLine = (model: string, spend: number, whole: number, requests: number): string =>
-  `${truncate(model, 30).padEnd(31)}${money(spend).padStart(10)}${`${whole > 0 ? Math.round((spend / whole) * 100) : 0}%`.padStart(6)}  ${plural(requests, 'request')}`
+export const modelLine = (model: string, spend: number, whole: number, requests: number, failed = 0): string =>
+  `${truncate(model, 30).padEnd(31)}${money(spend).padStart(10)}${`${whole > 0 ? Math.round((spend / whole) * 100) : 0}%`.padStart(6)}  ${plural(requests, 'request')}${failed > 0 ? `, ${count(failed)} failed` : ''}`
 
 /** The usage report as text: one line per day and the totals, aligned in columns. */
 export const usageReport = (snapshot: Snapshot, range: number): string => {
@@ -117,7 +129,7 @@ export const usageReport = (snapshot: Snapshot, range: number): string => {
   ]
 
   if (totals.models.length > 0) {
-    lines.push('', 'By model', ...totals.models.map(item => modelLine(item.model, item.spend, totals.spend, item.requests)))
+    lines.push('', 'By model', ...totals.models.map(item => modelLine(item.model, item.spend, totals.spend, item.requests, item.failed)))
   }
 
   return lines.join('\n')

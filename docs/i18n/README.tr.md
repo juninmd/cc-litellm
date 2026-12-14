@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Sürüm 0.7.0" src="https://img.shields.io/badge/version-0.7.0-f472b6?style=for-the-badge">
+  <img alt="Sürüm 0.13.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -353,6 +353,7 @@ Tüm seçenekler isteğe bağlıdır (Claude Code kurulumda bunların "ayarlanma
 | `show_toasts` | evet | Bütçe, günlük uyarı, süresi dolmak üzere olan anahtar ve çalışmayan proxy hakkında uyaran toast'lar. Kapalıyken uyarılar durum satırında ve panelde kalır. |
 | `show_status_line` | evet | Prompt'un altındaki satır. |
 | `show_speed` | `yes` | Modelin yanıt hızını durum satırının başında gösterir (`⚡ 42 tok/s · …`), **yanıt gelirken canlı olarak**: gelen metin (4 karakter ≈ 1 token) ilk parçadan beri geçen süreye bölünür; adım bitince gerçek çıktı token sayısı geçerli olur. Ölçülecek bir şey olana kadar hiçbir şey görünmez ve 2 dakikadan eski bir hız kaldırılır. `/litellm debug` oturum ortalamasını da gösterir. |
+| `show_context` | `yes` | Modelin bağlam penceresinin ne kadar dolu olduğunu durum satırında gösterir (`🧠 84k/200k 42%`): son adımın okuduğu (girdi ve önbellekten girdi) ile yazdığının toplamı, proxy'nin model fiyatlarındaki pencereye (`max_input_tokens`) göre. Model için pencere yoksa yalnızca kullanılan token'lar gösterilir (`🧠 84k`). Durum satırı gerekir; `/litellm debug` da gösterir. |
 | `show_related` | evet | `/user/info` ve `/team/info` okunur: bu bütçeler de istekleri engelleyebilir. |
 | `show_usage` | evet | `/user/daily/activity` okunur (beta bir LiteLLM endpoint'i): Usage ve Models sekmelerinin, raporların, runway'in ve günlük uyarının dayandığı son 30 günlük kullanım. |
 | `compact_pane` | hayır | Dar terminallerde (74 ila 121 sütun) prompt'un üzerinde kompakt panel: satır başına bir gösterge, bilgiler yan yana. |

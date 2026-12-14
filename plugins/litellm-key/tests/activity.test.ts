@@ -37,7 +37,12 @@ describe('parseUsage: the history', () => {
         {
           date: '2026-10-03',
           metrics: { spend: 3, api_requests: 8, failed_requests: 2, total_tokens: 100, prompt_tokens: 80, completion_tokens: 20, cache_read_input_tokens: 50 },
-          breakdown: { models: { a: { metrics: { spend: 2, api_requests: 5, total_tokens: 60 } }, b: { metrics: { spend: 1, api_requests: 3, total_tokens: 40 } } } },
+          breakdown: {
+            models: {
+              a: { metrics: { spend: 2, api_requests: 5, failed_requests: 2, total_tokens: 60, prompt_tokens: 50, completion_tokens: 10 } },
+              b: { metrics: { spend: 1, api_requests: 3, total_tokens: 40 } },
+            },
+          },
         },
       ],
     }
@@ -45,8 +50,8 @@ describe('parseUsage: the history', () => {
 
     expect(day).toMatchObject({ spend: 3, requests: 8, failed: 2, tokens: 100, inputTokens: 80, outputTokens: 20, cacheReadTokens: 50 })
     expect(day?.models).toEqual([
-      { model: 'a', spend: 2, requests: 5, tokens: 60 },
-      { model: 'b', spend: 1, requests: 3, tokens: 40 },
+      { model: 'a', spend: 2, requests: 5, failed: 2, tokens: 60, inputTokens: 50, outputTokens: 10 },
+      { model: 'b', spend: 1, requests: 3, failed: 0, tokens: 40, inputTokens: 0, outputTokens: 0 },
     ])
   })
 
@@ -69,7 +74,7 @@ describe('parseUsage: the history', () => {
 
     expect(usage?.history).toHaveLength(1)
     expect(usage?.history[0]).toMatchObject({ spend: 3, requests: 8, failed: 2, tokens: 20 })
-    expect(usage?.history[0]?.models).toEqual([{ model: 'a', spend: 3, requests: 8, tokens: 20 }])
+    expect(usage?.history[0]?.models).toEqual([{ model: 'a', spend: 3, requests: 8, failed: 0, tokens: 20, inputTokens: 0, outputTokens: 0 }])
   })
 
   test('survives rows that are not objects and models that carry no metrics', () => {
