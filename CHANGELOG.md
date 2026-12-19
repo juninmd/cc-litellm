@@ -2,6 +2,13 @@
 
 <!-- Written by release-please from Conventional Commits (see RELEASING.md). Edit the release PR, not this file. -->
 
+## [0.14.1](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.14.0...litellm-key--v0.14.1) (2026-12-19)
+
+
+### Fixed
+
+* handle zero-dollar caps consistently and harden CLI validation ([#50](https://github.com/juninmd/cc-litellm/issues/50)) ([6ba6b7c](https://github.com/juninmd/cc-litellm/commit/6ba6b7cf3995e411d94de4b31131422f919a71ff))
+
 ## [0.14.0](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.13.1...litellm-key--v0.14.0) (2026-12-14)
 
 
