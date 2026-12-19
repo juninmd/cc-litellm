@@ -37,6 +37,10 @@ describe('parseArgs', () => {
     expect(parseArgs('--budget', BOOLEANS).errors).toEqual(['--budget needs a value'])
   })
 
+  test('a valued flag does not swallow the next flag as its value', () => {
+    expect(parseArgs('--budget --yes', BOOLEANS)).toMatchObject({ errors: ['--budget needs a value'], flags: { yes: true } })
+  })
+
   test('flag names are case-insensitive', () => {
     expect(parseArgs('--YES', BOOLEANS).flags).toEqual({ yes: true })
   })

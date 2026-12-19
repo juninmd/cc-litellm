@@ -1,7 +1,7 @@
 import type { Budget, Failure, Snapshot } from '../types'
 import { isSpentUp } from './exceeded'
 import { facts, identity, SOON_MS } from './facts'
-import { clock, gauge, money, percent, truncateMiddle, until, usedShare } from './format'
+import { clock, gauge, money, truncateMiddle, until, usedShare } from './format'
 import { dailyOver } from './guidance'
 import { runwayAlert } from './runway'
 
@@ -43,11 +43,11 @@ export const budgetText = (budget: Budget, now: number, hasPercent = true): stri
     return [`${money(budget.spend)} spent`, 'no budget cap', reset].filter(Boolean).join(' · ')
   }
   const left = budget.limit - budget.spend
-  const pct = percent(budget.spend, budget.limit)
+  const pct = usedShare(budget.spend, budget.limit)
 
   return [
     `${money(budget.spend)} / ${money(budget.limit)}${hasPercent && pct !== null ? ` (${pct}%)` : ''}`,
-    left >= 0 ? `${money(left)} left` : `${money(-left)} over`,
+    left > 0 ? `${money(left)} left` : `${money(-left)} over`,
     reset,
   ]
     .filter(Boolean)

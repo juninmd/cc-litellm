@@ -1,7 +1,7 @@
 import type { Budgeted, Fallbacks, Json, KeyRow } from './admin'
 import type { Outcome, Parsed } from './args'
 import { parseCount, parseDuration, parseMoney } from './args'
-import { compact, money, percent, plural, truncate, until } from './format'
+import { compact, money, plural, truncate, until, usedShare } from './format'
 
 export type NewKey = {
   alias: string
@@ -180,7 +180,7 @@ export const keysText = (rows: readonly KeyRow[], total: number, scope: string, 
     return `No keys found (${scope}).`
   }
   const cells = rows.map(row => {
-    const pct = percent(row.spend, row.limit)
+    const pct = usedShare(row.spend, row.limit)
 
     return [
       row.alias ?? row.name ?? '(no alias)',

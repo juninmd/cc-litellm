@@ -113,7 +113,7 @@ describe('what the listing and the grant read from the proxy', () => {
     const row = rowOf({ token: hashOf(1), key_alias: 'frozen', spend: 0, max_budget: 0 })
     const text = keysText(row ? [row] : [], 1, 'all keys', Date.UTC(2026, 9, 3))
 
-    expect(text).toContain('$0.00 / $0.00')
+    expect(text).toContain('$0.00 / $0.00 (100%)')
     expect(text).not.toContain('null')
   })
 

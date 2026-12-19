@@ -70,7 +70,7 @@ export const parseArgs = (input: string, booleans: ReadonlySet<string>): Parsed 
       }
     } else if (equals !== -1) {
       parsed.flags[name] = body.slice(equals + 1)
-    } else if (index + 1 < tokens.length) {
+    } else if (index + 1 < tokens.length && !isFlag(tokens[index + 1] ?? '')) {
       index += 1
       parsed.flags[name] = tokens[index] ?? ''
     } else {

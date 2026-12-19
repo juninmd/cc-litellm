@@ -41,6 +41,11 @@ describe('budgetText', () => {
   test('says when a reset is overdue', () => {
     expect(budgetText({ ...budget, resetAt: NOW - 1000 }, NOW)).toContain('reset pending')
   })
+
+  test('reads a cap of $0 as spent up, and an exact cap as over, as the banner does', () => {
+    expect(budgetText({ ...budget, spend: 0, limit: 0, duration: null, resetAt: null }, NOW)).toBe('$0.00 / $0.00 (100%) · $0.00 over')
+    expect(budgetText({ ...budget, spend: 50 }, NOW)).toBe('$50.00 / $50.00 (100%) · $0.00 over · resets in 6d (30d)')
+  })
 })
 
 describe('budgetBrief', () => {

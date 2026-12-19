@@ -41,6 +41,16 @@ describe('needsAttention: the keys that will stop someone soon', () => {
     ])
   })
 
+  test('treats a $0 cap as spent up, not as missing, and prints it as 100%', () => {
+    const frozen = row('frozen', 0, 0)
+    const attention = needsAttention([frozen], NOW)
+
+    expect(attention).toEqual([{ alias: 'frozen', hash: 'frozen-hash', spend: 0, limit: 0, expiresAt: null, reason: 'spent' }])
+    const view: AdminView = { at: NOW, keys: [], keyTotal: 1, attention, teams: [], models: [], modelCount: null, notes: [] }
+
+    expect(adminText(view)).toContain('frozen  $0.00 / $0.00 (100%) · spent up')
+  })
+
   test('says why in the text of the tab, above the biggest spenders', () => {
     const view: AdminView = {
       at: NOW,
