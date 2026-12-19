@@ -11,6 +11,10 @@ const NEAR_SHARE = 0.8
 const EXPIRING_MS = 7 * DAY_MS
 const RANK: Record<AdminAttention['reason'], number> = { spent: 0, near: 1, expiring: 2 }
 
+// A $0 cap is spent up from the start, as the banner and the status line read it.
+const shareOf = (row: Pick<KeyRow, 'spend' | 'limit'>): number | null =>
+  row.limit === null ? null : row.limit > 0 ? row.spend / row.limit : 1
+
 /**
  * The keys that will stop someone soon, whatever they spent: a key at 98% of a $5 cap is never among the biggest
  * spenders. A key an admin blocked is left out (that stop was chosen), and so is one that expired already.
@@ -21,7 +25,7 @@ export const needsAttention = (rows: readonly KeyRow[], now: number): AdminAtten
       if (row.isBlocked) {
         return []
       }
-      const share = row.limit !== null && row.limit > 0 ? row.spend / row.limit : null
+      const share = shareOf(row)
       const reason: AdminAttention['reason'] | null =
         share !== null && share >= 1
           ? 'spent'
@@ -38,7 +42,7 @@ export const needsAttention = (rows: readonly KeyRow[], now: number): AdminAtten
     .sort(
       (a, b) =>
         RANK[a.reason] - RANK[b.reason] ||
-        (b.limit ? b.spend / b.limit : 0) - (a.limit ? a.spend / a.limit : 0) ||
+        (shareOf(b) ?? 0) - (shareOf(a) ?? 0) ||
         (a.expiresAt ?? Infinity) - (b.expiresAt ?? Infinity),
     )
     .slice(0, TOP)

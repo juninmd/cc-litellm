@@ -81,7 +81,8 @@ export const dayCommand = async (ctx: CommandContext, word: string): Promise<Com
 /** `/litellm check`: the verdict and the exit code a `claude -p` run ends with, so a script can act on it. */
 export const checkCommand = async (ctx: CommandContext, word: string | undefined): Promise<CommandResult> => {
   const { config } = ctx.session.state
-  const warn = word === undefined ? config.warnPercent : Number.parseInt(word, 10)
+  const match = /^([1-9]\d?)%?$/.exec(word?.trim() ?? '')
+  const warn = word === undefined ? config.warnPercent : match ? Number(match[1]) : Number.NaN
 
   if (!(warn >= 1 && warn <= 99)) {
     return { text: 'Usage: /litellm check [warn%], with the percentage from 1 to 99.', exitCode: 3 }

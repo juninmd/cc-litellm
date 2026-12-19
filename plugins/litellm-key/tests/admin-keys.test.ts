@@ -61,6 +61,15 @@ describe('/litellm keys', () => {
     expect(text).toContain('Unknown option --usr')
     expect(fake.calls).toHaveLength(0)
   })
+
+  test('refuses more than one scope instead of silently picking one', async () => {
+    const fake = fakeProxy()
+
+    for (const input of ['--user alice --team team-1', '--all --user alice', '--user alice --all']) {
+      expect((await run(depsOf(fake), 'keys', input)).text).toContain('Pick one scope')
+    }
+    expect(fake.calls).toHaveLength(0)
+  })
 })
 
 describe('/litellm key new', () => {

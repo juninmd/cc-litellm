@@ -1,7 +1,7 @@
 import type { RenderElement } from 'claude-code'
 
 import type { AdminAttention, AdminView } from '../types'
-import { clock, money, truncate, until } from './format'
+import { clock, money, truncate, until, usedShare } from './format'
 import type { DashboardProps } from './pane-props'
 import type { Ui } from './parts'
 import type { Layout } from './parts-tabs'
@@ -9,7 +9,7 @@ import { heading } from './parts-tabs'
 
 const GRANT = 10
 
-const cap = (spend: number, limit: number | null): string => (limit === null ? `${money(spend)} · no cap` : `${money(spend)} / ${money(limit)} (${limit === 0 ? '∞' : Math.round((spend / limit) * 100)}%)`)
+const cap = (spend: number, limit: number | null): string => (limit === null ? `${money(spend)} · no cap` : `${money(spend)} / ${money(limit)} (${usedShare(spend, limit) ?? 100}%)`)
 
 // How much longer an expiring key is given by its button.
 const EXTEND = '30d'

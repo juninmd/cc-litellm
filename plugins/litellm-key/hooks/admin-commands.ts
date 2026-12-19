@@ -41,6 +41,11 @@ const keys = async (deps: Deps, parsed: Parsed): Promise<Result> => {
   if (bad) {
     return done(bad)
   }
+  const scopes = ['user', 'team', 'all'].filter(name => parsed.flags[name] !== undefined)
+
+  if (scopes.length > 1) {
+    return done('Pick one scope: --user ID, --team ID or --all.')
+  }
   const teamId = typeof parsed.flags.team === 'string' ? parsed.flags.team : null
   const userId = teamId
     ? null
