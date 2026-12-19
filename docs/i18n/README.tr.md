@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code eklentisi" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.99.1 ve v1.104.0" src="https://img.shields.io/badge/LiteLLM-v1.99.1%20%C2%B7%20v1.104.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Sürüm 0.14.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
+  <img alt="Sürüm 0.14.1" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -213,7 +213,7 @@ Yukarıdakilerin hepsi, eklentinin yaptıklarını yansıtan gerçek LiteLLM v1.
 | Komut | Ne yapar |
 | --- | --- |
 | `/litellm` | Paneli bıraktığınız sekmede açar (ve tek satırlık bir özetle yanıt verir). Ekran yoksa o sekmeyi metin olarak yazdırır. |
-| `/litellm tab <name>` | Paneli `overview`, `usage`, `models` veya `details` sekmesinde açar (ya da 1 ile 4 arası). |
+| `/litellm tab <name>` | Paneli `overview`, `usage`, `models`, `details`, `ping` veya `admin` sekmesinde açar (ya da 1 ile 6 arası; `admin` yalnızca proxy yöneticileri için). |
 | `/litellm refresh` | Şimdi yeniden okur. |
 | `/litellm info` | Tam özeti transkripte yazdırır. |
 | `/litellm status` | Durum satırını metin olarak yazdırır. |
@@ -241,7 +241,7 @@ Yukarıdakilerin hepsi, eklentinin yaptıklarını yansıtan gerçek LiteLLM v1.
 | `/litellm org [id\|alias]` | Bir organizasyonun bütçesi; ad verilmezse: anahtarın kendi organizasyonu, yoksa liste. 🔐 |
 | `/litellm fallbacks [model]` | Router fallback zincirleri; isteğe bağlı olarak adı eşleşen modeller için. 🔐 |
 
-🔐 = yönetici komutu, aşağıya bakın. Panelde (tıklayarak veya `ctrl+x` `tab` ile odaklanın): `1` ile `4` arası sekme değiştirir, `r` yeniler, `c` bulunduğunuz sekmeyi kopyalar, `q` kapatır, ok tuşları kaydırır; her düğme kendi tuşunu belirtir (`Refresh (r)`, `Copy (c)`, `Close (q)`). Usage'da `d` 7, 14 ve 30 günü dolaşır, `m` harcama, istek ve token arasında geçer, `v` günleri CSV olarak kopyalar; Models'ta `s` sıralar, `f` filtreye gider. `Esc` de boş bir prompt'ta paneli kapatır (Models'ta yalnızca filtreden çıkar).
+🔐 = yönetici komutu, aşağıya bakın. Panelde (tıklayarak veya `ctrl+x` `tab` ile odaklanın): `1` ile `6` arası sekme değiştirir, `r` yeniler, `c` bulunduğunuz sekmeyi kopyalar, `q` kapatır, ok tuşları kaydırır; her düğme kendi tuşunu belirtir (`Refresh (r)`, `Copy (c)`, `Close (q)`). Usage'da `d` 7, 14 ve 30 günü dolaşır, `m` harcama, istek ve token arasında geçer, `v` günleri CSV olarak kopyalar; Models'ta `s` sıralar, `f` filtreye gider. `Esc` de boş bir prompt'ta paneli kapatır (Models'ta yalnızca filtreden çıkar).
 
 Yanlış yazılmış bir komut bir tahmin alır (`Did you mean "usage"?`). İstenileni yapamayan bir komut bunu tek cümleyle söyler; betikler için tasarlananlar (`check`, `json`, `csv`, `ping`) bildirilecek bir şey olmadığında 3 çıkış koduyla biter.
 
@@ -402,7 +402,7 @@ Her istek en fazla 4 sn bekler (yönetici komutlarında 15 sn). Başarısız ola
 
 ## Dizüstü bilgisayarınızda gerçek bir LiteLLM ile deneyin
 
-`dev/litellm` eksiksiz bir laboratuvardır: Docker'da Postgres 18 ile LiteLLM v1.104.0; böylece sanal anahtarlar, bütçeler ve harcama gerçektir. CI, her değişiklikte bunu başlatır ve smoke testini çalıştırır.
+`dev/litellm` eksiksiz bir laboratuvardır: Docker'da Postgres 18 ile LiteLLM v1.110.0; böylece sanal anahtarlar, bütçeler ve harcama gerçektir. CI, her değişiklikte bunu başlatır ve smoke testini çalıştırır.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers
@@ -420,7 +420,7 @@ bun dev/litellm/smoke.ts                                         # live homologa
 claude plugin validate .                                # marketplace
 claude plugin validate plugins/litellm-key --strict     # plugin
 claude plugin test plugins/litellm-key                  # tests (they use Claude Code's engine)
-tsc -p plugins/litellm-key                              # types (.claude-plugin/types appears on first load)
+tsc -p plugins/litellm-key/.claude-plugin/types/tsconfig.json --noEmit  # after one plugin load generates .claude-plugin/types
 bash dev/check-file-size.sh                             # no source file over 300 lines
 ```
 

@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="#install"><img alt="Plugin do Claude Code" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.99.1 e v1.104.0" src="https://img.shields.io/badge/LiteLLM-v1.99.1%20%C2%B7%20v1.104.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Versão 0.14.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
+  <img alt="Versão 0.14.1" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -213,7 +213,7 @@ Tudo acima é a UI de admin real do LiteLLM v1.99.1 refletindo o que o plugin fe
 | Comando | O que faz |
 | --- | --- |
 | `/litellm` | Abre o painel, na aba em que você o deixou (e responde com um resumo de uma linha). Sem tela: imprime essa aba como texto. |
-| `/litellm tab <nome>` | Abre o painel em `overview`, `usage`, `models` ou `details` (ou 1 a 4). |
+| `/litellm tab <nome>` | Abre o painel em `overview`, `usage`, `models`, `details`, `ping` ou `admin` (ou 1 a 6; `admin` só para admins do proxy). |
 | `/litellm refresh` | Lê de novo agora. |
 | `/litellm info` | Imprime o resumo completo no histórico da conversa. |
 | `/litellm status` | Imprime a linha de status como texto. |
@@ -241,7 +241,7 @@ Tudo acima é a UI de admin real do LiteLLM v1.99.1 refletindo o que o plugin fe
 | `/litellm org [id\|alias]` | O orçamento de uma organização; sem nome: a organização da própria chave, senão a lista. 🔐 |
 | `/litellm fallbacks [model]` | Cadeias de fallback do router, opcionalmente só dos modelos que casam com um nome. 🔐 |
 
-🔐 = comando de admin, veja abaixo. No painel (dê foco com um clique ou `ctrl+x` `tab`): `1` a `4` trocam de aba, `r` atualiza, `c` copia a aba em que você está, `q` fecha, as setas rolam; cada botão mostra a sua tecla (`Refresh (r)`, `Copy (c)`, `Close (q)`). Em Usage, `d` percorre 7, 14 e 30 dias, `m` gasto, requisições e tokens, `v` copia os dias em CSV; em Models, `s` ordena e `f` vai ao filtro. `Esc` também fecha o painel com o prompt vazio (em Models ele só sai do filtro).
+🔐 = comando de admin, veja abaixo. No painel (dê foco com um clique ou `ctrl+x` `tab`): `1` a `6` trocam de aba, `r` atualiza, `c` copia a aba em que você está, `q` fecha, as setas rolam; cada botão mostra a sua tecla (`Refresh (r)`, `Copy (c)`, `Close (q)`). Em Usage, `d` percorre 7, 14 e 30 dias, `m` gasto, requisições e tokens, `v` copia os dias em CSV; em Models, `s` ordena e `f` vai ao filtro. `Esc` também fecha o painel com o prompt vazio (em Models ele só sai do filtro).
 
 Um comando digitado errado recebe um palpite (`Did you mean "usage"?`). Um comando que não consegue fazer o que foi pedido diz isso em uma frase, e os feitos para scripts (`check`, `json`, `csv`, `ping`) terminam com código de saída 3 quando não há o que informar.
 
@@ -402,7 +402,7 @@ Cada requisição espera no máximo 4 s (15 s para comandos de admin). Uma leitu
 
 ## Teste com um LiteLLM de verdade no seu laptop
 
-`dev/litellm` é um laboratório completo: LiteLLM v1.104.0 com Postgres 18 no Docker, então chaves virtuais, orçamentos e gasto são reais. O CI o sobe e roda o smoke test a cada mudança.
+`dev/litellm` é um laboratório completo: LiteLLM v1.110.0 com Postgres 18 no Docker, então chaves virtuais, orçamentos e gasto são reais. O CI o sobe e roda o smoke test a cada mudança.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers
@@ -420,7 +420,7 @@ bun dev/litellm/smoke.ts                                         # live homologa
 claude plugin validate .                                # marketplace
 claude plugin validate plugins/litellm-key --strict     # plugin
 claude plugin test plugins/litellm-key                  # tests (they use Claude Code's engine)
-tsc -p plugins/litellm-key                              # types (.claude-plugin/types appears on first load)
+tsc -p plugins/litellm-key/.claude-plugin/types/tsconfig.json --noEmit  # after one plugin load generates .claude-plugin/types
 bash dev/check-file-size.sh                             # no source file over 300 lines
 ```
 

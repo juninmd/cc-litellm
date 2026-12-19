@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.99.1 and v1.104.0" src="https://img.shields.io/badge/LiteLLM-v1.99.1%20%C2%B7%20v1.104.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Version 0.14.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
+  <img alt="Version 0.14.1" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -209,7 +209,7 @@ Everything above is the real LiteLLM v1.99.1 admin UI reflecting what the plugin
 | Command | Does |
 | --- | --- |
 | `/litellm` | Open the pane, on the tab you left it (and answer with a one-line summary). No screen: print that tab as text. |
-| `/litellm tab <name>` | Open the pane on `overview`, `usage`, `models` or `details` (or 1 to 4). |
+| `/litellm tab <name>` | Open the pane on `overview`, `usage`, `models`, `details`, `ping` or `admin` (or 1 to 6; `admin` is for proxy admins). |
 | `/litellm refresh` | Read again now. |
 | `/litellm info` | Print the full summary in the transcript. |
 | `/litellm status` | Print the status line as text. |
@@ -237,7 +237,7 @@ Everything above is the real LiteLLM v1.99.1 admin UI reflecting what the plugin
 | `/litellm org [id\|alias]` | An organization's budget; no name: the key's own organization, else the list. 🔐 |
 | `/litellm fallbacks [model]` | Router fallback chains, optionally for models matching a name. 🔐 |
 
-🔐 = admin command, see below. In the pane (focus it with a click or `ctrl+x` `tab`): `1` to `4` switch tab, `r` refreshes, `c` copies the tab you are on, `q` closes, arrows scroll; each button names its key (`Refresh (r)`, `Copy (c)`, `Close (q)`). On Usage, `d` steps through 7, 14 and 30 days, `m` through spend, requests and tokens, `v` copies the days as CSV; on Models, `s` sorts and `f` goes to the filter. `Esc` also closes the pane on an empty prompt (on Models it only leaves the filter).
+🔐 = admin command, see below. In the pane (focus it with a click or `ctrl+x` `tab`): `1` to `6` switch tabs (`5` Ping, `6` Admin for proxy admins), `r` refreshes, `c` copies the tab you are on, `q` closes, arrows scroll; each button names its key (`Refresh (r)`, `Copy (c)`, `Close (q)`). On Usage, `d` steps through 7, 14 and 30 days, `m` through spend, requests and tokens, `v` copies the days as CSV; on Models, `s` sorts and `f` goes to the filter. `Esc` also closes the pane on an empty prompt (on Models it only leaves the filter).
 
 A mistyped command gets a guess (`Did you mean "usage"?`). A command that cannot do what it was asked says so in a sentence, and the ones meant for scripts (`check`, `json`, `csv`, `ping`) end with exit code 3 when there is nothing to report.
 
@@ -318,11 +318,11 @@ Safety rails, on every admin command:
 - **Honest numbers.** `grant` says when the spend already exceeds the new budget, when there is no cap to add to (use `--set`), when nothing would change, and when `--user` would create a user the proxy has never seen.
 - **The admin key** is sent only to the proxy that already accepted your session's own key, and never printed (errors are redacted).
 
-What *can* be given as extra budget today, on LiteLLM v1.99.1 and v1.104.0: raise a **key** budget, a **user** budget, or a **team** budget (`--team`, which needs a proxy admin), as an increment or an absolute value (`--set`). An **organization** budget (`--org`) works up to v1.101; from v1.102 the proxy keeps organizations for enterprise licenses and the plugin says so. A *temporary* budget increase (`temp_budget_increase`) and per-model budgets are enterprise-only on the proxy side (see [Budgets](#budgets-what-litellm-can-and-cannot-do)), so the plugin does not offer them rather than pretend.
+What *can* be given as extra budget today, on LiteLLM v1.99.1, v1.104.0 and v1.110.0: raise a **key** budget, a **user** budget, or a **team** budget (`--team`, which needs a proxy admin), as an increment or an absolute value (`--set`). An **organization** budget (`--org`) works up to v1.101; from v1.102 the proxy keeps organizations for enterprise licenses and the plugin says so. A *temporary* budget increase (`temp_budget_increase`) and per-model budgets are enterprise-only on the proxy side (see [Budgets](#budgets-what-litellm-can-and-cannot-do)), so the plugin does not offer them rather than pretend.
 
 ## Budgets: what LiteLLM can and cannot do
 
-Checked live against LiteLLM v1.99.1 (open-source proxy, no license); the member cap and organizations were also checked on v1.104.0:
+Checked live against LiteLLM v1.99.1 (open-source proxy, no license); the member cap and organizations were also checked on v1.104.0, and the lab/CI smoke test runs on v1.110.0:
 
 | Budget | Works? | How |
 | --- | --- | --- |
@@ -412,7 +412,7 @@ Each request waits at most 4 s (15 s for admin commands). An optional read that 
 
 ## Try it with a real LiteLLM on your laptop
 
-`dev/litellm` is a complete lab: LiteLLM v1.104.0 with Postgres 18 in Docker, so virtual keys, budgets and spend are real. CI starts it and runs the smoke test on every change.
+`dev/litellm` is a complete lab: LiteLLM v1.110.0 with Postgres 18 in Docker, so virtual keys, budgets and spend are real. CI starts it and runs the smoke test on every change.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers
@@ -430,11 +430,11 @@ bun dev/litellm/smoke.ts                                         # live homologa
 claude plugin validate .                                # marketplace
 claude plugin validate plugins/litellm-key --strict     # plugin
 claude plugin test plugins/litellm-key                  # tests (they use Claude Code's engine)
-tsc -p plugins/litellm-key                              # types (.claude-plugin/types appears on first load)
+tsc -p plugins/litellm-key/.claude-plugin/types/tsconfig.json --noEmit  # after one plugin load generates .claude-plugin/types
 bash dev/check-file-size.sh                             # no source file over 300 lines
 ```
 
-Layout of the plugin: `hooks/register.tsx` is the only file that touches Claude Code's `$`; it builds the injected ports (`hooks/ports.ts`) and wires events, commands, timers and toasts. Everything else is plain functions that take those ports, so it runs under test without booting the engine. `hooks/session.ts` is the reading cycle (config, ticker, queued forced refresh); `hooks/credentials.ts` and `hooks/settings.ts` resolve the key and the options; `hooks/litellm.ts` reads the proxy, `hooks/parsers.ts` and `hooks/json.ts` normalize the answers and `hooks/failures.ts` names what went wrong; `hooks/alerts.ts` decides the toasts. `hooks/commands.ts` is the `/litellm` command table and `hooks/admin*.ts` the admin commands (`admin.ts` the proxy reads, `admin-targets.ts` the key, user and team lookups, `admin-writes.ts` its writes, `admin-plan.ts` the previews and plans, `admin-link.ts` the admin key's link to the proxy, `admin-commands.ts` the flow, `args.ts` the argument parser). `hooks/exceeded.ts` and `hooks/band.tsx` are the over-budget banner; `hooks/summary.ts` builds the text, `hooks/view.tsx` and `hooks/parts.tsx` the pane (gauge, section titles, status chip, meter rows); `hooks/format.ts` has the pure formatters; `types/index.d.ts` is the state contract. The tabs are `hooks/tab-*.tsx` (`tab-overview.tsx` is the dashboard the pane had before the tabs, `parts-tabs.tsx` their shared parts, `chart.ts` the bars); the reports are `hooks/report-*.ts`, `details.ts` and `probe.ts` (`/litellm ping`), over `history.ts` (the 30 days, totals and comparisons) and `guidance.ts` (allowance, headroom, today and the session). `hooks/commands-reports.ts` and `commands-share.ts` are the commands that print or hand over a report.
+Layout of the plugin: `hooks/register.tsx` is the only file that touches Claude Code's `$`; it builds the injected ports (`hooks/ports.ts`) and wires events, commands, timers and toasts. Everything else is plain functions that take those ports, so it runs under test without booting the engine. `hooks/session.ts` is the reading cycle (config, ticker, queued forced refresh); `hooks/credentials.ts` and `hooks/settings.ts` resolve the key and the options; `hooks/litellm.ts` reads the proxy, `hooks/parsers.ts`, `hooks/activity.ts` and `hooks/json.ts` normalize the answers and `hooks/failures.ts` names what went wrong; `hooks/alerts.ts` decides the toasts and `hooks/speed.ts`, `live-speed.ts`, `session-speed.ts` and `context.ts` meter the status line. `hooks/commands.ts` is the `/litellm` command table and `hooks/admin*.ts` the admin commands (`admin.ts` the proxy reads, `admin-targets.ts` the key, user and team lookups, `admin-writes.ts` its writes, `admin-plan.ts` the previews and plans, `admin-link.ts` the admin key's link to the proxy, `admin-commands.ts` the flow, `args.ts` the argument parser). `hooks/exceeded.ts` and `hooks/band.tsx` are the over-budget banner; `hooks/summary.ts` builds the text, `hooks/view.tsx`, `hooks/parts.tsx` and `tab-admin.tsx` the pane (gauge, section titles, status chip, meter rows, admin lists); `hooks/format.ts` has the pure formatters; `types/index.d.ts` is the state contract. The tabs are `hooks/tab-*.tsx` (`tab-overview.tsx` is the dashboard the pane had before the tabs, `parts-tabs.tsx` their shared parts, `chart.ts` the bars); the reports are `hooks/report-*.ts`, `details.ts` and `probe.ts` (`/litellm ping`), over `history.ts` (the 30 days, totals and comparisons), `guidance.ts` (allowance, headroom, today and the session), `plan.ts` (repricing the week at another model) and `cache.ts` (a prompt-cache drop); `admin-view.ts` reads the Admin tab lists. `hooks/commands-reports.ts` and `commands-share.ts` are the commands that print or hand over a report.
 
 ## Known limits
 

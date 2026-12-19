@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code プラグイン" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.99.1 と v1.104.0 検証済み" src="https://img.shields.io/badge/LiteLLM-v1.99.1%20%C2%B7%20v1.104.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289 検証済み" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="バージョン 0.14.1" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
+  <img alt="バージョン 0.14.1" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -213,7 +213,7 @@ claude -p "/litellm csv 30" > usage.csv
 | コマンド | 動作 |
 | --- | --- |
 | `/litellm` | 最後に開いていたタブでペインを開く(1 行のサマリーも返す)。画面がない場合はそのタブをテキストで出力する。 |
-| `/litellm tab <name>` | ペインを `overview`、`usage`、`models`、`details` のタブで開く(または 1〜4)。 |
+| `/litellm tab <name>` | ペインを `overview`、`usage`、`models`、`details`、`ping`、`admin` のタブで開く(または 1〜6。`admin` はプロキシ管理者のみ)。 |
 | `/litellm refresh` | 今すぐ再読み込みする。 |
 | `/litellm info` | サマリー全文をトランスクリプトに出力する。 |
 | `/litellm status` | ステータスラインをテキストで出力する。 |
@@ -241,7 +241,7 @@ claude -p "/litellm csv 30" > usage.csv
 | `/litellm org [id\|alias]` | 組織の予算。名前を省略した場合は、キー自身の組織、なければ一覧。🔐 |
 | `/litellm fallbacks [model]` | ルーターのフォールバックチェーン。名前に一致するモデルに絞ることもできる。🔐 |
 
-🔐 = 管理者コマンド(下記を参照)。ペイン内の操作(クリック、または `ctrl+x` `tab` でフォーカス): `1`〜`4` でタブを切り替え、`r` で更新、`c` で表示中のタブをコピー、`q` で閉じる、矢印キーでスクロール。各ボタンには対応するキーが併記されます(`Refresh (r)`、`Copy (c)`、`Close (q)`)。Usage では `d` で 7・14・30 日を順に切り替え、`m` で使用額・リクエスト数・トークン数を切り替え、`v` で日別データを CSV としてコピー。Models では `s` で並べ替え、`f` でフィルターへ移動。空のプロンプトでは `Esc` でもペインを閉じられます(Models ではフィルターから抜けるだけです)。
+🔐 = 管理者コマンド(下記を参照)。ペイン内の操作(クリック、または `ctrl+x` `tab` でフォーカス): `1`〜`6` でタブを切り替え、`r` で更新、`c` で表示中のタブをコピー、`q` で閉じる、矢印キーでスクロール。各ボタンには対応するキーが併記されます(`Refresh (r)`、`Copy (c)`、`Close (q)`)。Usage では `d` で 7・14・30 日を順に切り替え、`m` で使用額・リクエスト数・トークン数を切り替え、`v` で日別データを CSV としてコピー。Models では `s` で並べ替え、`f` でフィルターへ移動。空のプロンプトでは `Esc` でもペインを閉じられます(Models ではフィルターから抜けるだけです)。
 
 コマンドを打ち間違えると候補が表示されます(`Did you mean "usage"?`)。求められたことができないコマンドは、その旨を 1 文で伝えます。スクリプト向けのコマンド(`check`、`json`、`csv`、`ping`)は、報告する内容がないとき終了コード 3 で終わります。
 
@@ -402,7 +402,7 @@ URL がパススルーのルート(`/anthropic`、`/bedrock`、`/v1` など)で�
 
 ## 手元のノート PC で本物の LiteLLM を試す
 
-`dev/litellm` は完全なラボ環境です。Docker 上の Postgres 18 を伴う LiteLLM v1.104.0 なので、仮想キー、予算、使用額はすべて本物です。CI は変更のたびにこれを起動し、スモークテストを実行します。
+`dev/litellm` は完全なラボ環境です。Docker 上の Postgres 18 を伴う LiteLLM v1.110.0 なので、仮想キー、予算、使用額はすべて本物です。CI は変更のたびにこれを起動し、スモークテストを実行します。
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers
@@ -420,7 +420,7 @@ bun dev/litellm/smoke.ts                                         # live homologa
 claude plugin validate .                                # marketplace
 claude plugin validate plugins/litellm-key --strict     # plugin
 claude plugin test plugins/litellm-key                  # tests (they use Claude Code's engine)
-tsc -p plugins/litellm-key                              # types (.claude-plugin/types appears on first load)
+tsc -p plugins/litellm-key/.claude-plugin/types/tsconfig.json --noEmit  # after one plugin load generates .claude-plugin/types
 bash dev/check-file-size.sh                             # no source file over 300 lines
 ```
 
