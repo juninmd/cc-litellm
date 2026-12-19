@@ -4,7 +4,7 @@ import { boot, start } from './boot'
 import { activity } from './activity-fixtures'
 import type { Reads } from './pane-kit'
 import { mount, texts } from './pane-kit'
-import { KEY, reply, standardRoutes, withKey } from './support'
+import { KEY, NOW, reply, standardRoutes, withKey } from './support'
 
 const rowsOf = (ui: Reads) => texts(ui, /^claude-/)
 
@@ -179,7 +179,10 @@ describe('the details tab', () => {
     }
     expect(await ui.find({ type: 'Text', text: /^01234567… \(sha256\)$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^via ANTHROPIC_AUTH_TOKEN \(sk-…7890\)$/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /^12:00:00 \(just now\) · every 60s$/ })).toBeDefined()
+    const local = new Date(NOW)
+    const two = (part: number): string => String(part).padStart(2, '0')
+    const readAt = `${two(local.getHours())}:${two(local.getMinutes())}:${two(local.getSeconds())}`
+    expect(await ui.find({ type: 'Text', text: new RegExp(`^${readAt} \\(just now\\) · every 60s$`) })).toBeDefined()
     expect((await ui.findAll({ type: 'Link' })).map(link => link.props.href)).toEqual(['https://litellm.test/ui'])
     expect(await ui.find({ type: 'Text', text: /^Dashboard$/ })).toBeDefined()
     expect(JSON.stringify(await ui.drawn())).not.toContain(KEY)

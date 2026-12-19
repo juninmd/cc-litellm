@@ -85,7 +85,7 @@ export const parseKey = (body: Json, info: Json, now: number): KeyInfo => {
     alias: str(info.key_alias),
     keyName: str(info.key_name),
     keyHash: hash,
-    status: reported ?? derived,
+    status: reported !== undefined && reported !== 'active' ? reported : derived,
     budget: budgetOf(info, table),
     lifetimeSpend: num(info.total_spend),
     windows: windowsOf(info),

@@ -67,6 +67,12 @@ describe('parseKey', () => {
     expect(parseKey({}, {}, NOW).status).toBe('active')
   })
 
+  test('does not let a stale active status hide a block or an expiry', () => {
+    expect(parseKey({}, { blocked: true, status: 'active' }, NOW).status).toBe('revoked')
+    expect(parseKey({}, { expires: '2026-10-01T00:00:00Z', status: 'active' }, NOW).status).toBe('expired')
+    expect(parseKey({}, { status: 'deleted' }, NOW).status).toBe('deleted')
+  })
+
   test('reads concurrent budget windows and per-model usage', () => {
     const key = parseKey(
       {},

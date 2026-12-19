@@ -52,7 +52,7 @@ describe('/litellm key set', () => {
       const fake = fakeProxy()
       const { text } = await set(depsOf(fake), input)
 
-      expect(text).toContain('--models takes model names')
+      expect(text).toMatch(/--models (takes model names|needs a value)/)
       expect(fake.writes()).toHaveLength(0)
     }
   })

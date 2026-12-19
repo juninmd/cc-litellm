@@ -131,6 +131,7 @@ describe('/litellm check', () => {
     await start($, clock)
     expect(await run($, 'check')).toMatchObject({ exitCode: 0, text: expect.stringMatching(/^OK · /) })
     expect(await run($, 'check 20')).toMatchObject({ exitCode: 1, text: expect.stringMatching(/^WARNING · /) })
+    expect(await run($, 'check 20%')).toMatchObject({ exitCode: 1, text: expect.stringMatching(/^WARNING · /) })
   })
 
   test('is CRITICAL for a key that is over its cap', async ($, on) => {
@@ -193,7 +194,7 @@ describe('/litellm check', () => {
     const { clock } = boot(on)
 
     await start($, clock)
-    for (const word of ['0', '100', 'high']) {
+    for (const word of ['0', '100', 'high', '50abc', '1e2', '80.5', '+80', '080']) {
       expect(await run($, `check ${word}`)).toEqual({ text: 'Usage: /litellm check [warn%], with the percentage from 1 to 99.', exitCode: 3 })
     }
   })
