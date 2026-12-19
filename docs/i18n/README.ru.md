@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="#install"><img alt="Плагин Claude Code" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.99.1 и v1.104.0" src="https://img.shields.io/badge/LiteLLM-v1.99.1%20%C2%B7%20v1.104.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Версия 0.14.0" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
+  <img alt="Версия 0.14.0" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -213,7 +213,7 @@ claude -p "/litellm csv 30" > usage.csv
 | Команда | Что делает |
 | --- | --- |
 | `/litellm` | Открывает панель на той вкладке, где вы её оставили (и отвечает однострочной сводкой). Без экрана: печатает эту вкладку текстом. |
-| `/litellm tab <name>` | Открывает панель на `overview`, `usage`, `models` или `details` (или 1–4). |
+| `/litellm tab <name>` | Открывает панель на `overview`, `usage`, `models`, `details`, `ping` или `admin` (или 1–6; `admin` только для администраторов прокси). |
 | `/litellm refresh` | Перечитать данные прямо сейчас. |
 | `/litellm info` | Напечатать полную сводку в транскрипте. |
 | `/litellm status` | Печатает строку состояния текстом. |
@@ -241,7 +241,7 @@ claude -p "/litellm csv 30" > usage.csv
 | `/litellm org [id\|alias]` | Бюджет организации; без имени: организация самого ключа, иначе список. 🔐 |
 | `/litellm fallbacks [model]` | Цепочки fallback роутера, при желании только для моделей, подходящих под имя. 🔐 |
 
-🔐 — команда администратора, см. ниже. В панели (фокус — кликом или `ctrl+x` `tab`): `1`–`4` переключают вкладки, `r` обновляет, `c` копирует текущую вкладку, `q` закрывает, стрелки прокручивают; на каждой кнопке указана её клавиша (`Refresh (r)`, `Copy (c)`, `Close (q)`). В Usage `d` перебирает 7, 14 и 30 дней, `m` — расходы, запросы и токены, `v` копирует дни в CSV; в Models `s` сортирует, а `f` переходит к фильтру. `Esc` тоже закрывает панель при пустом промпте (в Models он лишь выходит из фильтра).
+🔐 — команда администратора, см. ниже. В панели (фокус — кликом или `ctrl+x` `tab`): `1`–`6` переключают вкладки, `r` обновляет, `c` копирует текущую вкладку, `q` закрывает, стрелки прокручивают; на каждой кнопке указана её клавиша (`Refresh (r)`, `Copy (c)`, `Close (q)`). В Usage `d` перебирает 7, 14 и 30 дней, `m` — расходы, запросы и токены, `v` копирует дни в CSV; в Models `s` сортирует, а `f` переходит к фильтру. `Esc` тоже закрывает панель при пустом промпте (в Models он лишь выходит из фильтра).
 
 Опечатка в команде получает подсказку (`Did you mean "usage"?`). Команда, которая не может сделать то, о чём её просили, говорит об этом одной фразой, а предназначенные для скриптов (`check`, `json`, `csv`, `ping`) завершаются с кодом 3, когда отчитываться не о чем.
 
@@ -402,7 +402,7 @@ claude -p "/litellm csv 30" > usage.csv
 
 ## Попробуйте с настоящим LiteLLM на ноутбуке
 
-`dev/litellm` — это полноценная лаборатория: LiteLLM v1.104.0 с Postgres 18 в Docker, поэтому виртуальные ключи, бюджеты и расходы настоящие. CI запускает её и прогоняет smoke-тест при каждом изменении.
+`dev/litellm` — это полноценная лаборатория: LiteLLM v1.110.0 с Postgres 18 в Docker, поэтому виртуальные ключи, бюджеты и расходы настоящие. CI запускает её и прогоняет smoke-тест при каждом изменении.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers
@@ -420,7 +420,7 @@ bun dev/litellm/smoke.ts                                         # live homologa
 claude plugin validate .                                # marketplace
 claude plugin validate plugins/litellm-key --strict     # plugin
 claude plugin test plugins/litellm-key                  # tests (they use Claude Code's engine)
-tsc -p plugins/litellm-key                              # types (.claude-plugin/types appears on first load)
+tsc -p plugins/litellm-key/.claude-plugin/types/tsconfig.json --noEmit  # after one plugin load generates .claude-plugin/types
 bash dev/check-file-size.sh                             # no source file over 300 lines
 ```
 

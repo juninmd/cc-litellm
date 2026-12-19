@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code 插件" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.99.1 和 v1.104.0" src="https://img.shields.io/badge/LiteLLM-v1.99.1%20%C2%B7%20v1.104.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="版本 0.14.0" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
+  <img alt="版本 0.14.0" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -212,7 +212,7 @@ claude -p "/litellm csv 30" > usage.csv
 | 命令 | 作用 |
 | --- | --- |
 | `/litellm` | 在你上次离开的标签页打开面板（并以一行摘要作答）。无界面环境下：把该标签页以文本打印出来。 |
-| `/litellm tab <name>` | 在 `overview`、`usage`、`models` 或 `details` 标签页打开面板（或用 1 到 4）。 |
+| `/litellm tab <name>` | 在 `overview`、`usage`、`models`、`details`、`ping` 或 `admin` 标签页打开面板（或用 1 到 6；`admin` 仅代理管理员可用）。 |
 | `/litellm refresh` | 立即重新读取。 |
 | `/litellm info` | 在对话记录中打印完整摘要。 |
 | `/litellm status` | 以文本打印状态栏。 |
@@ -240,7 +240,7 @@ claude -p "/litellm csv 30" > usage.csv
 | `/litellm org [id\|alias]` | 组织的预算；不带名称时，显示该密钥自己所属的组织，否则显示列表。🔐 |
 | `/litellm fallbacks [model]` | 路由器的回退链，可只看名称匹配的模型。🔐 |
 
-🔐 = 管理员命令，见下文。在面板中（点击面板，或按 `ctrl+x` `tab` 获得焦点）：`1` 到 `4` 切换标签页，`r` 刷新，`c` 复制当前所在的标签页，`q` 关闭，方向键滚动；每个按钮都标明了对应的按键（`Refresh (r)`、`Copy (c)`、`Close (q)`）。在 Usage 中，`d` 依次切换 7、14 和 30 天，`m` 依次切换花费、请求数和 token 数，`v` 把按天数据复制为 CSV；在 Models 中，`s` 排序，`f` 跳到筛选框。输入框为空时，`Esc` 同样可以关闭面板（在 Models 中它只是退出筛选框）。
+🔐 = 管理员命令，见下文。在面板中（点击面板，或按 `ctrl+x` `tab` 获得焦点）：`1` 到 `6` 切换标签页，`r` 刷新，`c` 复制当前所在的标签页，`q` 关闭，方向键滚动；每个按钮都标明了对应的按键（`Refresh (r)`、`Copy (c)`、`Close (q)`）。在 Usage 中，`d` 依次切换 7、14 和 30 天，`m` 依次切换花费、请求数和 token 数，`v` 把按天数据复制为 CSV；在 Models 中，`s` 排序，`f` 跳到筛选框。输入框为空时，`Esc` 同样可以关闭面板（在 Models 中它只是退出筛选框）。
 
 命令敲错时会得到一个建议（`Did you mean "usage"?`）。无法完成所要求操作的命令会用一句话说明，而面向脚本的命令（`check`、`json`、`csv`、`ping`）在没有内容可报告时，会以退出码 3 结束。
 
@@ -399,7 +399,7 @@ claude -p "/litellm csv 30" > usage.csv
 
 ## 在本机用真实的 LiteLLM 试一试
 
-`dev/litellm` 是一套完整的实验环境：LiteLLM v1.104.0 加 Docker 中的 Postgres 18，所以虚拟密钥、预算和花费都是真实的。CI 会在每次变更时启动它并运行冒烟测试。
+`dev/litellm` 是一套完整的实验环境：LiteLLM v1.110.0 加 Docker 中的 Postgres 18，所以虚拟密钥、预算和花费都是真实的。CI 会在每次变更时启动它并运行冒烟测试。
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers
@@ -417,7 +417,7 @@ bun dev/litellm/smoke.ts                                         # live homologa
 claude plugin validate .                                # marketplace
 claude plugin validate plugins/litellm-key --strict     # plugin
 claude plugin test plugins/litellm-key                  # tests (they use Claude Code's engine)
-tsc -p plugins/litellm-key                              # types (.claude-plugin/types appears on first load)
+tsc -p plugins/litellm-key/.claude-plugin/types/tsconfig.json --noEmit  # after one plugin load generates .claude-plugin/types
 bash dev/check-file-size.sh                             # no source file over 300 lines
 ```
 

@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude-Code-Plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.99.1 und v1.104.0" src="https://img.shields.io/badge/LiteLLM-v1.99.1%20%C2%B7%20v1.104.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Version 0.14.0" src="https://img.shields.io/badge/version-0.13.1-f472b6?style=for-the-badge"> <!-- x-release-please-version -->
+  <img alt="Version 0.14.0" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -212,7 +212,7 @@ Alles oben Gezeigte ist die echte Admin-UI von LiteLLM v1.99.1, die widerspiegel
 | Befehl | Wirkung |
 | --- | --- |
 | `/litellm` | Öffnet das Panel auf dem Tab, auf dem du es verlassen hast (und antwortet mit einer einzeiligen Zusammenfassung). Ohne Bildschirm: gibt diesen Tab als Text aus. |
-| `/litellm tab <name>` | Öffnet das Panel auf `overview`, `usage`, `models` oder `details` (oder 1 bis 4). |
+| `/litellm tab <name>` | Öffnet das Panel auf `overview`, `usage`, `models`, `details`, `ping` oder `admin` (oder 1 bis 6; `admin` nur für Proxy-Admins). |
 | `/litellm refresh` | Liest sofort neu. |
 | `/litellm info` | Gibt die vollständige Zusammenfassung im Transkript aus. |
 | `/litellm status` | Gibt die Statuszeile als Text aus. |
@@ -240,7 +240,7 @@ Alles oben Gezeigte ist die echte Admin-UI von LiteLLM v1.99.1, die widerspiegel
 | `/litellm org [id\|alias]` | Das Budget einer Organisation; ohne Namen: die Organisation des Keys selbst, sonst die Liste. 🔐 |
 | `/litellm fallbacks [model]` | Fallback-Ketten des Routers, optional für Modelle, die zu einem Namen passen. 🔐 |
 
-🔐 = Admin-Befehl, siehe unten. Im Panel (per Klick oder mit `ctrl+x` `tab` fokussieren): `1` bis `4` wechseln den Tab, `r` aktualisiert, `c` kopiert den Tab, auf dem du bist, `q` schließt, Pfeiltasten scrollen; jede Schaltfläche nennt ihre Taste (`Refresh (r)`, `Copy (c)`, `Close (q)`). Auf Usage geht `d` durch 7, 14 und 30 Tage, `m` durch Verbrauch, Requests und Tokens, `v` kopiert die Tage als CSV; auf Models sortiert `s` und `f` springt in den Filter. `Esc` schließt das Panel ebenfalls, wenn der Prompt leer ist (auf Models verlässt es nur den Filter).
+🔐 = Admin-Befehl, siehe unten. Im Panel (per Klick oder mit `ctrl+x` `tab` fokussieren): `1` bis `6` wechseln den Tab, `r` aktualisiert, `c` kopiert den Tab, auf dem du bist, `q` schließt, Pfeiltasten scrollen; jede Schaltfläche nennt ihre Taste (`Refresh (r)`, `Copy (c)`, `Close (q)`). Auf Usage geht `d` durch 7, 14 und 30 Tage, `m` durch Verbrauch, Requests und Tokens, `v` kopiert die Tage als CSV; auf Models sortiert `s` und `f` springt in den Filter. `Esc` schließt das Panel ebenfalls, wenn der Prompt leer ist (auf Models verlässt es nur den Filter).
 
 Ein falsch getippter Befehl bekommt einen Vorschlag (`Did you mean "usage"?`). Ein Befehl, der nicht tun kann, was verlangt wurde, sagt das in einem Satz, und die für Skripte gedachten (`check`, `json`, `csv`, `ping`) enden mit dem Exit-Code 3, wenn es nichts zu berichten gibt.
 
@@ -399,7 +399,7 @@ Jede Anfrage wartet höchstens 4 s (15 s bei Admin-Befehlen). Ein optionaler Les
 
 ## Mit einem echten LiteLLM auf dem Laptop ausprobieren
 
-`dev/litellm` ist ein vollständiges Labor: LiteLLM v1.104.0 mit Postgres 18 in Docker, damit virtuelle Keys, Budgets und Verbrauch echt sind. Die CI startet es und führt bei jeder Änderung den Smoke-Test aus.
+`dev/litellm` ist ein vollständiges Labor: LiteLLM v1.110.0 mit Postgres 18 in Docker, damit virtuelle Keys, Budgets und Verbrauch echt sind. Die CI startet es und führt bei jeder Änderung den Smoke-Test aus.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers
@@ -417,7 +417,7 @@ bun dev/litellm/smoke.ts                                         # live homologa
 claude plugin validate .                                # marketplace
 claude plugin validate plugins/litellm-key --strict     # plugin
 claude plugin test plugins/litellm-key                  # tests (they use Claude Code's engine)
-tsc -p plugins/litellm-key                              # types (.claude-plugin/types appears on first load)
+tsc -p plugins/litellm-key/.claude-plugin/types/tsconfig.json --noEmit  # after one plugin load generates .claude-plugin/types
 bash dev/check-file-size.sh                             # no source file over 300 lines
 ```
 

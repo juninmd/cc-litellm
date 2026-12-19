@@ -4,7 +4,7 @@
 #   LITELLM_CONFIG=config.cluster.yaml docker compose -f dev/litellm/docker-compose.yml up -d
 #   LITELLM_PORT=4001 docker compose -p other -f dev/litellm/docker-compose.yml up -d   # side by side
 #
-# Tested against litellm-database v1.104.0 + postgres 18; bump both only after dev/litellm/smoke.ts passes.
+# Tested against litellm-database v1.110.0 + postgres 18; bump both only after dev/litellm/smoke.ts passes.
 #
 # Default config is config.mock.yaml: no provider keys, answers are canned. See dev/litellm/README.md.
 name: cc-litellm-dev
