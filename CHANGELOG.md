@@ -2,6 +2,13 @@
 
 <!-- Written by release-please from Conventional Commits (see RELEASING.md). Edit the release PR, not this file. -->
 
+## [0.15.0](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.14.1...litellm-key--v0.15.0) (2026-12-20)
+
+
+### Added
+
+* **litellm-key:** support LiteLLM v1.114 and show key rotation and access ([#53](https://github.com/juninmd/cc-litellm/issues/53)) ([a8a4b1b](https://github.com/juninmd/cc-litellm/commit/a8a4b1b57c5170265f5bf8dd3c02e83f1ae88837))
+
 ## [0.14.1](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.14.0...litellm-key--v0.14.1) (2026-12-19)
 
 
