@@ -47,6 +47,22 @@ export type KeyInfo = {
   teamId: string | null
   organizationId: string | null
   keyType: string | null
+  /** What else the proxy restricts or schedules for the key: rotation, routes, MCP servers, tags. */
+  access?: KeyAccess
+}
+
+export type KeyAccess = {
+  /** When the proxy will next replace the secret (auto_rotate), and how often it does. */
+  rotatesAt: number | null
+  rotateEvery: string | null
+  lastRotatedAt: number | null
+  routes: string[]
+  mcpServers: string[]
+  vectorStores: string[]
+  agents: string[]
+  tags: string[]
+  guardrails: string[]
+  cacheControls: string[]
 }
 
 export type Related = {

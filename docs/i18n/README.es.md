@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="#install"><img alt="Plugin de Claude Code" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.114.2 tested" src="https://img.shields.io/badge/LiteLLM-v1.114.2%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
@@ -402,7 +402,7 @@ Cada solicitud espera como máximo 4 s (15 s en los comandos de administración)
 
 ## Pruébalo con un LiteLLM real en tu máquina
 
-`dev/litellm` es un laboratorio completo: LiteLLM v1.110.0 con Postgres 18 en Docker, de modo que las claves virtuales, los presupuestos y el gasto son reales. El CI lo levanta y ejecuta el smoke test en cada cambio.
+`dev/litellm` es un laboratorio completo: LiteLLM v1.114.2 con Postgres 18 en Docker, de modo que las claves virtuales, los presupuestos y el gasto son reales. El CI lo levanta y ejecuta el smoke test en cada cambio.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code eklentisi" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.114.2 tested" src="https://img.shields.io/badge/LiteLLM-v1.114.2%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
@@ -402,7 +402,7 @@ Her istek en fazla 4 sn bekler (yönetici komutlarında 15 sn). Başarısız ola
 
 ## Dizüstü bilgisayarınızda gerçek bir LiteLLM ile deneyin
 
-`dev/litellm` eksiksiz bir laboratuvardır: Docker'da Postgres 18 ile LiteLLM v1.110.0; böylece sanal anahtarlar, bütçeler ve harcama gerçektir. CI, her değişiklikte bunu başlatır ve smoke testini çalıştırır.
+`dev/litellm` eksiksiz bir laboratuvardır: Docker'da Postgres 18 ile LiteLLM v1.114.2; böylece sanal anahtarlar, bütçeler ve harcama gerçektir. CI, her değişiklikte bunu başlatır ve smoke testini çalıştırır.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers

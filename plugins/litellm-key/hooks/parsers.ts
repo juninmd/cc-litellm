@@ -1,4 +1,5 @@
 import type { Budget, BudgetWindow, KeyInfo, KeyStatus, Limits, ModelBudget, ModelPrice, ProxyInfo, Related } from '../types'
+import { parseAccess } from './access'
 import type { Json } from './json'
 import { date, isObject, num, str, strings } from './json'
 
@@ -80,6 +81,7 @@ export const parseKey = (body: Json, info: Json, now: number): KeyInfo => {
   const derived: KeyStatus =
     info.blocked === true ? 'revoked' : expiresAt !== null && expiresAt < now ? 'expired' : 'active'
   const hash = typeof body.key === 'string' && SHA256.test(body.key) ? body.key : null
+  const access = parseAccess(info)
 
   return {
     alias: str(info.key_alias),
@@ -99,6 +101,7 @@ export const parseKey = (body: Json, info: Json, now: number): KeyInfo => {
     teamId: str(info.team_id),
     organizationId: str(info.organization_id),
     keyType: str(info.key_type),
+    ...(access ? { access } : {}),
   }
 }
 
@@ -185,18 +188,31 @@ export const parseModelPrices = (body: unknown, allowed: readonly string[] | nul
   const prices: Record<string, ModelPrice> = {}
 
   for (const item of body.data) {
-    const name = isObject(item) ? str(item.model_group) : null
+    const name = groupOf(item)
+    // `/model_group/info` puts the prices on the group; `/model/info` puts them on each deployment's model_info.
+    const info = isObject(item) && isObject(item.model_info) ? item.model_info : item
 
-    if (isObject(item) && name !== null && (allowed === null || allowed.length === 0 || allowed.includes(name))) {
+    if (isObject(info) && name !== null && !(name in prices) && (allowed === null || allowed.length === 0 || allowed.includes(name))) {
       prices[name] = {
-        input: perMillion(item.input_cost_per_token),
-        output: perMillion(item.output_cost_per_token),
-        context: num(item.max_input_tokens),
+        input: perMillion(info.input_cost_per_token),
+        output: perMillion(info.output_cost_per_token),
+        context: num(info.max_input_tokens),
       }
     }
   }
 
   return prices
+}
+
+const groupOf = (item: unknown): string | null => (isObject(item) ? (str(item.model_group) ?? str(item.model_name)) : null)
+
+/** The model names of a `/model/info` answer: one row a deployment, so a group with three shows once. */
+export const parseModelNames = (body: unknown): string[] | null => {
+  if (!isObject(body) || !Array.isArray(body.data)) {
+    return null
+  }
+
+  return [...new Set(body.data.flatMap(item => groupOf(item) ?? []))].sort()
 }
 
 /** What `/health/readiness` says of the proxy: its version and how it stands with its database. */

@@ -34,6 +34,11 @@ export const alertsOf = (snapshot: Snapshot, now: number, warnPercent: number, d
 
     alerts.push({ id: `expiry:${who}:${key.expiresAt}:${tier}`, message: `The key expires ${until(key.expiresAt, now)}` })
   }
+  const rotatesAt = key.access?.rotatesAt ?? null
+
+  if (key.status === 'active' && rotatesAt !== null && rotatesAt > now && rotatesAt - now < DAY_MS) {
+    alerts.push({ id: `rotation:${who}:${rotatesAt}`, message: `The proxy rotates this key ${until(rotatesAt, now)}: get the new secret` })
+  }
   const over = dailyOver(snapshot, now, dailyAlert)
 
   if (over !== null) {

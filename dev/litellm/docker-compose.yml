@@ -4,7 +4,8 @@
 #   LITELLM_CONFIG=config.cluster.yaml docker compose -f dev/litellm/docker-compose.yml up -d
 #   LITELLM_PORT=4001 docker compose -p other -f dev/litellm/docker-compose.yml up -d   # side by side
 #
-# Tested against litellm-database v1.110.0 + postgres 18; bump both only after dev/litellm/smoke.ts passes.
+# Tested against litellm v1.114.2 + postgres 18; bump both only after dev/litellm/smoke.ts and smoke-access.ts pass.
+# BerriAI stopped publishing litellm-database after v1.110.4; the main image runs the Prisma migrations itself.
 #
 # Default config is config.mock.yaml: no provider keys, answers are canned. See dev/litellm/README.md.
 name: cc-litellm-dev
@@ -26,7 +27,7 @@ services:
       retries: 20
 
   litellm:
-    image: ghcr.io/berriai/litellm-database:1.110.0
+    image: ghcr.io/berriai/litellm:v1.114.2
     depends_on:
       db:
         condition: service_healthy

@@ -95,6 +95,9 @@ jobs:
       - name: Smoke
         run: bun dev/litellm/smoke.ts
 
+      - name: Smoke (access, model list)
+        run: bun dev/litellm/smoke-access.ts
+
       - name: Proxy log
         if: failure()
         run: docker compose -f dev/litellm/docker-compose.yml logs --no-color --tail 80 litellm
