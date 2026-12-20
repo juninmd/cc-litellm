@@ -76,6 +76,12 @@ export const classify = (status: number, json: unknown, text: string, key: strin
       hint: 'The key may be invalid, expired or blocked. Check ANTHROPIC_AUTH_TOKEN.',
     })
   }
+  if (status === 403 && /not allowed to call this route/i.test(message)) {
+    return failure('forbidden', `This key may only call the routes it was given, not /key/info (403): ${message}`, now, {
+      ...extra,
+      hint: 'Ask a proxy admin to add info_routes to the key\'s allowed_routes.',
+    })
+  }
   if (status === 403) {
     return failure('forbidden', `This key may not read its own info (403): ${message}`, now, extra)
   }

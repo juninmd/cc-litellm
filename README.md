@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.114.2 tested" src="https://img.shields.io/badge/LiteLLM-v1.114.2%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
@@ -114,7 +114,7 @@ The pane has four tabs (plus **Ping**, and **Admin** for a proxy admin: see belo
  claude-opus-4-1    ▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  28%  $11.58 ▲ 34% · 99 requests
 ```
 
-**Models** lists what the key may call with what each spent over the range (sort by spend or name, and type in the filter to narrow a long list); **Details** groups what the proxy said of the key, its LiteLLM version and database state, and how long `/key/info` took. The range, sort and chart you pick are kept for next time, and `/litellm` opens the pane on the tab you left it.
+**Models** lists what the key may call with what each spent over the range (sort by spend or name, and type in the filter to narrow a long list); **Details** groups what the proxy said of the key (with an **Access** group for its rotation schedule, allowed routes, MCP servers, vector stores, tags and guardrails), its LiteLLM version and database state, and how long `/key/info` took. The range, sort and chart you pick are kept for next time, and `/litellm` opens the pane on the tab you left it.
 
 ### Ask for a report, or hand it to a script
 
@@ -318,11 +318,11 @@ Safety rails, on every admin command:
 - **Honest numbers.** `grant` says when the spend already exceeds the new budget, when there is no cap to add to (use `--set`), when nothing would change, and when `--user` would create a user the proxy has never seen.
 - **The admin key** is sent only to the proxy that already accepted your session's own key, and never printed (errors are redacted).
 
-What *can* be given as extra budget today, on LiteLLM v1.99.1, v1.104.0 and v1.110.0: raise a **key** budget, a **user** budget, or a **team** budget (`--team`, which needs a proxy admin), as an increment or an absolute value (`--set`). An **organization** budget (`--org`) works up to v1.101; from v1.102 the proxy keeps organizations for enterprise licenses and the plugin says so. A *temporary* budget increase (`temp_budget_increase`) and per-model budgets are enterprise-only on the proxy side (see [Budgets](#budgets-what-litellm-can-and-cannot-do)), so the plugin does not offer them rather than pretend.
+What *can* be given as extra budget today, on LiteLLM v1.99.1, v1.104.0, v1.110.0 and v1.114.2: raise a **key** budget, a **user** budget, or a **team** budget (`--team`, which needs a proxy admin), as an increment or an absolute value (`--set`). An **organization** budget (`--org`) works up to v1.101; from v1.102 the proxy keeps organizations for enterprise licenses and the plugin says so. A *temporary* budget increase (`temp_budget_increase`) and per-model budgets are enterprise-only on the proxy side (see [Budgets](#budgets-what-litellm-can-and-cannot-do)), so the plugin does not offer them rather than pretend.
 
 ## Budgets: what LiteLLM can and cannot do
 
-Checked live against LiteLLM v1.99.1 (open-source proxy, no license); the member cap and organizations were also checked on v1.104.0, and the lab/CI smoke test runs on v1.110.0:
+Checked live against LiteLLM v1.99.1 (open-source proxy, no license); the member cap and organizations were also checked on v1.104.0, and the lab/CI smoke test runs on v1.114.2:
 
 | Budget | Works? | How |
 | --- | --- | --- |
@@ -412,7 +412,7 @@ Each request waits at most 4 s (15 s for admin commands). An optional read that 
 
 ## Try it with a real LiteLLM on your laptop
 
-`dev/litellm` is a complete lab: LiteLLM v1.110.0 with Postgres 18 in Docker, so virtual keys, budgets and spend are real. CI starts it and runs the smoke test on every change.
+`dev/litellm` is a complete lab: LiteLLM v1.114.2 with Postgres 18 in Docker, so virtual keys, budgets and spend are real. CI starts it and runs the smoke test on every change.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers

@@ -44,7 +44,7 @@ body:
     id: litellm
     attributes:
       label: LiteLLM proxy version
-      placeholder: "v1.110.0"
+      placeholder: "v1.114.2"
   - type: dropdown
     id: surface
     attributes:

@@ -1,4 +1,5 @@
 import type { Snapshot } from '../types'
+import { accessRows } from './access'
 import { isoDay, shortDate } from './calendar'
 import { SOON_MS, identity } from './facts'
 import { ago, clock, compact, money, plural, until } from './format'
@@ -56,6 +57,11 @@ export const details = (snapshot: Snapshot, now: number, refreshSeconds: number)
     add('Tokens/min', key.limits.tpm === null ? null : compact(key.limits.tpm))
     add('Tokens/day', key.limits.tpd === null ? null : compact(key.limits.tpd))
     add('Parallel', key.limits.parallel === null ? null : String(key.limits.parallel))
+  })
+  group('Access', add => {
+    for (const row of accessRows(key, now)) {
+      add(row.label, row.text, row.tone)
+    }
   })
   group('Connection', add => {
     add('Proxy', snapshot.root)

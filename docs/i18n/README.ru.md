@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="#install"><img alt="Плагин Claude Code" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.114.2 tested" src="https://img.shields.io/badge/LiteLLM-v1.114.2%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
@@ -402,7 +402,7 @@ claude -p "/litellm csv 30" > usage.csv
 
 ## Попробуйте с настоящим LiteLLM на ноутбуке
 
-`dev/litellm` — это полноценная лаборатория: LiteLLM v1.110.0 с Postgres 18 в Docker, поэтому виртуальные ключи, бюджеты и расходы настоящие. CI запускает её и прогоняет smoke-тест при каждом изменении.
+`dev/litellm` — это полноценная лаборатория: LiteLLM v1.114.2 с Postgres 18 в Docker, поэтому виртуальные ключи, бюджеты и расходы настоящие. CI запускает её и прогоняет smoke-тест при каждом изменении.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers

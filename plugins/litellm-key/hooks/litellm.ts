@@ -10,6 +10,7 @@ import {
   parseHealth,
   parseKey,
   parseMember,
+  parseModelNames,
   parseModelPrices,
   parseModels,
   parseTeam,
@@ -208,6 +209,14 @@ export const fetchSnapshot = async (request: FetchRequest): Promise<Fetched> => 
     refreshSlow ? quiet(async () => unkeyed(parseHealth(await get('/health/readiness')), key)) : Promise.resolve(previous?.proxy ?? null),
   ])
 
+  // LiteLLM 1.114 lists no model to a personal key whose user has no record, though the key may call them all:
+  // /model/info still lists the deployments, so the names and the prices come from there.
+  const isUnlisted = refreshSlow && models?.length === 0 && keyInfo.models.length === 0 && keyInfo.teamId === null
+  const deployments = isUnlisted ? await quiet(() => get('/model/info', true)) : undefined
+  const deployed = parseModelNames(deployments)
+  const listed = deployed !== null && deployed.length > 0 ? deployed : models
+  const priced = listed === deployed ? deployments : priceBody
+
   // the fast ticks reuse the last usage, partial or not, so they keep saying so
   if (wantUsage && !refreshSlow && previous?.notes.includes(PARTIAL_USAGE)) {
     notes.push(PARTIAL_USAGE)
@@ -232,11 +241,11 @@ export const fetchSnapshot = async (request: FetchRequest): Promise<Fetched> => 
       userRole: userBody === undefined ? (sameUser ? (previous?.userRole ?? null) : null) : parseUserRole(userBody),
       team: teamBody === undefined ? (sameTeam ? (previous?.team ?? null) : null) : parseTeam(teamBody),
       member: teamBody === undefined ? (sameTeam ? (previous?.member ?? null) : null) : parseMember(teamBody, keyInfo),
-      models: kept(models, previous?.models),
+      models: kept(listed, previous?.models),
       prices: refreshSlow
-        ? priceBody === undefined
+        ? priced === undefined
           ? (previous?.prices ?? null)
-          : parseModelPrices(priceBody, kept(models, previous?.models))
+          : parseModelPrices(priced, kept(listed, previous?.models))
         : (previous?.prices ?? null),
       usage: kept(usage, previous?.usage),
       proxy: kept(proxy, previous?.proxy),

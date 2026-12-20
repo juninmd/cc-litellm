@@ -1,4 +1,5 @@
 import type { Snapshot } from '../types'
+import { rotationRow } from './access'
 import { cacheDrop, cacheDropText } from './cache'
 import { compact, money, plural, sparkline, until } from './format'
 import { allowanceRow, headroomText, sessionText, todayRow } from './guidance'
@@ -106,6 +107,9 @@ export const facts = (snapshot: Snapshot, now: number): Row[] => {
     expires,
     key.expiresAt === null ? 'ok' : key.expiresAt < now ? 'error' : key.expiresAt - now < SOON_MS ? 'warn' : 'ok',
   )
+  const rotation = rotationRow(key, now)
+
+  add('Rotates', rotation && rotation.text, rotation?.tone)
   add('Runway', pace && pace.text, pace?.tone)
   const room = allowanceRow(snapshot, now)
 

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code プラグイン" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.114.2 tested" src="https://img.shields.io/badge/LiteLLM-v1.114.2%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289 検証済み" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
@@ -402,7 +402,7 @@ URL がパススルーのルート(`/anthropic`、`/bedrock`、`/v1` など)で�
 
 ## 手元のノート PC で本物の LiteLLM を試す
 
-`dev/litellm` は完全なラボ環境です。Docker 上の Postgres 18 を伴う LiteLLM v1.110.0 なので、仮想キー、予算、使用額はすべて本物です。CI は変更のたびにこれを起動し、スモークテストを実行します。
+`dev/litellm` は完全なラボ環境です。Docker 上の Postgres 18 を伴う LiteLLM v1.114.2 なので、仮想キー、予算、使用額はすべて本物です。CI は変更のたびにこれを起動し、スモークテストを実行します。
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers

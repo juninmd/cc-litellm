@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="#install"><img alt="Plugin per Claude Code" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=for-the-badge"></a>
-  <img alt="LiteLLM v1.110.0 tested" src="https://img.shields.io/badge/LiteLLM-v1.110.0%20tested-6366f1?style=for-the-badge">
+  <img alt="LiteLLM v1.114.2 tested" src="https://img.shields.io/badge/LiteLLM-v1.114.2%20tested-6366f1?style=for-the-badge">
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
@@ -399,7 +399,7 @@ Ogni richiesta attende al massimo 4 s (15 s per i comandi admin). Una lettura op
 
 ## Provalo con un LiteLLM reale sul tuo laptop
 
-`dev/litellm` è un laboratorio completo: LiteLLM v1.110.0 con Postgres 18 in Docker, quindi virtual key, budget e spesa sono reali. La CI lo avvia ed esegue lo smoke test a ogni modifica.
+`dev/litellm` è un laboratorio completo: LiteLLM v1.114.2 con Postgres 18 in Docker, quindi virtual key, budget e spesa sono reali. La CI lo avvia ed esegue lo smoke test a ogni modifica.
 
 ```bash
 docker compose -f dev/litellm/docker-compose.yml up -d          # zero provider keys: canned answers
