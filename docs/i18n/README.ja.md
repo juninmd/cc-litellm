@@ -232,7 +232,7 @@ claude -p "/litellm csv 30" > usage.csv
 | `/litellm auth use <name>` | 次回以降の読み取りに使う取得元を1つ保持する。`auto` で解除。先にプロキシでキーを確認し、拒否または未設定のものは断る(`--force` なら拒否されたキーも保持)。プラグインが保存し、`auth_source` オプションより優先される。 |
 | `/litellm debug` | URL とキーの取得元(常にマスク)、試行した内容、結果を表示する。 |
 | `/litellm close` | ペインを閉じる。 |
-| `/litellm keys [--user ID \| --team ID \| --all]` | キーを一覧表示する。既定は自分のユーザーのキー。🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | キーを一覧表示する。既定は自分のユーザーのキー。🔐 |
 | `/litellm key new <alias> [flags]` | キーを作成する。🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | キーをブロック、または復元する。🔐 |
 | `/litellm key set <alias\|hash> [flags]` | キーのモデル、制限、有効期限、エイリアスを変更する。🔐 |
@@ -283,10 +283,10 @@ claude -p "/litellm csv 30" > usage.csv
 | `--budget 10` | 支出の上限(ドル)。 |
 | `--every 30d` | 予算ウィンドウ。30 日ごとにリセットされる(`s m h d w mo`)。 |
 | `--soft 8` | ソフトアラートのしきい値。 |
-| `--models a,b` | キーが呼び出せるモデル(既定はすべて)。 |
+| `--models a,b` / `--models all` | キーが呼び出せるモデル(既定はすべて)。 |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | レート制限。 |
 | `--expires 30d` | この期間が過ぎるとキーが使えなくなる。 |
-| `--user ID` / `--team ID` | キーの所有者(その予算も併せて適用される)。 |
+| `--user ID` / `--team ID\|alias` | キーの所有者(その予算も併せて適用される)。 |
 
 | `key set` のフラグ | 意味 |
 | --- | --- |

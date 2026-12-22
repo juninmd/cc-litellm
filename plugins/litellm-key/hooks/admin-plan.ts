@@ -21,15 +21,32 @@ export type GrantPlan = { before: number | null; after: number; isNoop: boolean;
 
 const ALIAS = /^[A-Za-z0-9][\w.@:/-]{0,79}$/
 const ID = /^[\w.@:+-]{1,128}$/
+// A team may be named by its alias, which may hold spaces.
+const TEAM = /^[^\u0000-\u001f\u007f]{1,128}$/
 const MODEL = /^[\w.:/@+][\w.:/@+-]{0,99}$/
 
 const fail = (message: string): Outcome<never> => ({ ok: false, message })
+
+/** The value of `--models`: names separated by commas, or `all` for every model (an empty list, to LiteLLM). */
+export const parseModelList = (value: string | true | undefined): Outcome<string[]> => {
+  const text = typeof value === 'string' ? value.trim() : ''
+
+  if (text.toLowerCase() === 'all') {
+    return { ok: true, value: [] }
+  }
+  const names = text.split(',').map(name => name.trim()).filter(Boolean)
+
+  // A list with no name in it must not read as every model, nor `all` as the name of one: the proxy would take both.
+  return names.length === 0 || names.some(name => !MODEL.test(name) || name.toLowerCase() === 'all')
+    ? fail('--models takes model names separated by commas, or all, e.g. --models cloud/auto,cloud/auto-long')
+    : { ok: true, value: names }
+}
 
 /** A typo such as --budjet must not quietly create a key without a cap. */
 export const unknownFlags = (parsed: Parsed, allowed: readonly string[]): string | null => {
   const stray = Object.keys(parsed.flags).filter(name => !allowed.includes(name))
 
-  return stray.length === 0 ? parsed.errors[0] ?? null : `Unknown option --${stray[0]}. Allowed: ${allowed.map(name => `--${name}`).join(' ')}`
+  return stray.length === 0 ? parsed.errors[0] ?? null : `Unknown option --${stray[0]}. ${allowed.length === 0 ? 'This command takes none.' : `Allowed: ${allowed.map(name => `--${name}`).join(' ')}`}`
 }
 
 export const NEW_KEY_FLAGS = ['budget', 'every', 'soft', 'models', 'rpm', 'tpm', 'parallel', 'expires', 'user', 'team', 'yes', 'dry-run', 'reveal'] as const
@@ -53,7 +70,7 @@ export const parseNewKey = (parsed: Parsed): Outcome<NewKey> => {
     return fail(bad)
   }
   if (!alias || !ALIAS.test(alias)) {
-    return fail('Give the key a name: /litellm key new <alias> [--budget 10 --every 30d --models a,b --rpm 60 --tpm 100000 --expires 30d --user ID --team ID]')
+    return fail('Give the key a name: /litellm key new <alias> [--budget 10 --every 30d --models a,b --rpm 60 --tpm 100000 --expires 30d --user ID --team ID|alias]')
   }
   if (extra.length > 0) {
     return fail(`Unexpected "${truncate(extra[0] ?? '', 40)}". Put values after their option, e.g. --budget 10.`)
@@ -67,16 +84,12 @@ export const parseNewKey = (parsed: Parsed): Outcome<NewKey> => {
   const tpm = optional(flags.tpm, text => parseCount(text, '--tpm'))
   const parallel = optional(flags.parallel, text => parseCount(text, '--parallel'))
   const userId = idOf(flags.user, '--user')
-  const teamId = idOf(flags.team, '--team')
-  const models =
-    typeof flags.models === 'string' ? flags.models.split(',').map(name => name.trim()).filter(Boolean) : []
-  const problem = [budget, soft, every, expires, rpm, tpm, parallel, userId, teamId].find(item => !item.ok)
+  const teamId = optional(flags.team, text => (TEAM.test(text.trim()) ? { ok: true, value: text.trim() } : fail('--team is not a valid team id or alias.')))
+  const models: Outcome<string[]> = flags.models === undefined ? { ok: true, value: [] } : parseModelList(flags.models)
+  const problem = [budget, soft, every, expires, rpm, tpm, parallel, userId, teamId, models].find(item => !item.ok)
 
   if (problem && !problem.ok) {
     return fail(problem.message)
-  }
-  if (models.some(name => !MODEL.test(name))) {
-    return fail('--models takes model names separated by commas, e.g. --models cloud/auto,cloud/auto-long')
   }
   const value = <T>(outcome: Outcome<T | null>): T | null => (outcome.ok ? outcome.value : null)
 
@@ -94,7 +107,7 @@ export const parseNewKey = (parsed: Parsed): Outcome<NewKey> => {
       budget: value(budget),
       every: value(every),
       soft: value(soft),
-      models,
+      models: models.ok ? models.value : [],
       rpm: value(rpm),
       tpm: value(tpm),
       parallel: value(parallel),
@@ -119,13 +132,13 @@ export const keyBody = (key: NewKey): Json => ({
   ...(key.teamId === null ? {} : { team_id: key.teamId }),
 })
 
-export const keyPreview = (key: NewKey): string[] => {
+export const keyPreview = (key: NewKey, teamLabel = key.teamId): string[] => {
   const limits = [
     key.rpm === null ? null : `${compact(key.rpm)} rpm`,
     key.tpm === null ? null : `${compact(key.tpm)} tpm`,
     key.parallel === null ? null : `${key.parallel} parallel`,
   ].filter(Boolean)
-  const owner = [key.userId ? `user ${key.userId}` : null, key.teamId ? `team ${key.teamId}` : null].filter(Boolean)
+  const owner = [key.userId ? `user ${key.userId}` : null, teamLabel ? `team ${teamLabel}` : null].filter(Boolean)
 
   return [
     `Create key "${key.alias}"`,
@@ -162,7 +175,7 @@ export const planGrant = (target: Budgeted, amount: number, isSet: boolean): Out
         `  budget   ${target.limit === null ? 'no cap' : money(target.limit)} → ${money(after)}${
           delta === null ? '' : ` (${delta >= 0 ? '+' : '-'}${money(Math.abs(delta))})`
         }${target.duration ? ` per ${target.duration}` : ''}`,
-        `  spent    ${money(target.spend)} so far · ${left >= 0 ? `${money(left)} would be left` : `${money(-left)} over, so requests stay blocked until it resets`}`,
+        `  spent    ${money(target.spend)} so far · ${left >= 0 ? `${money(left)} would be left` : `${money(-left)} over, so requests stay blocked${target.duration ? ' until it resets' : ''}`}`,
         ...(target.role ? [`  role     ${target.role}`] : []),
         ...(target.exists ? [] : [`  note     the proxy has no record of user "${target.label}"; this creates one with that budget`]),
         ...(target.kind === 'key'

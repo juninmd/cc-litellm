@@ -29,7 +29,8 @@ const userTarget = async (admin: Admin, id: string): Promise<Outcome<Budgeted>> 
   })
 }
 
-const teamTarget = async (admin: Admin, ref: string): Promise<Outcome<Budgeted>> => {
+/** A team by id, else by its exact alias. */
+export const teamTarget = async (admin: Admin, ref: string): Promise<Outcome<Budgeted>> => {
   let id = ref
   let answer = await request(admin, 'GET', `/team/info?${query({ team_id: id, key_limit: 1 })}`)
 

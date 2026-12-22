@@ -4,7 +4,7 @@ import type { Deps, Result } from './admin-flow'
 import { confirmed, done } from './admin-flow'
 import { keyResetSpend, keySet } from './admin-key-edit'
 import { orgCommand } from './admin-org'
-import { readTarget } from './admin-targets'
+import { readTarget, teamTarget } from './admin-targets'
 import { applyBudget, deleteKey, generateKey, setBlocked } from './admin-writes'
 import { fallbacksText, keyBody, keyPreview, keysText, parseNewKey, planGrant, unknownFlags } from './admin-plan'
 import type { Parsed } from './args'
@@ -17,7 +17,7 @@ export type AdminCommand = 'keys' | 'key' | 'grant' | 'org' | 'fallbacks'
 const BOOLEANS = new Set(['yes', 'dry-run', 'reveal', 'set', 'all'])
 
 export const KEY_HELP = [
-  '/litellm key new <alias> [--budget 10 --every 30d --models a,b --rpm 60 --tpm 100000 --expires 30d --user ID --team ID]',
+  '/litellm key new <alias> [--budget 10 --every 30d --models a,b --rpm 60 --tpm 100000 --expires 30d --user ID --team ID|alias]',
   '/litellm key block <alias|hash>',
   '/litellm key unblock <alias|hash>',
   '/litellm key set <alias|hash> [--models a,b|all --rpm 60|none --tpm 100000|none --parallel 4|none --expires 30d|never --alias NEW]',
@@ -46,7 +46,12 @@ const keys = async (deps: Deps, parsed: Parsed): Promise<Result> => {
   if (scopes.length > 1) {
     return done('Pick one scope: --user ID, --team ID or --all.')
   }
-  const teamId = typeof parsed.flags.team === 'string' ? parsed.flags.team : null
+  const team = typeof parsed.flags.team === 'string' ? await teamTarget(deps.admin, parsed.flags.team) : null
+
+  if (team && !team.ok) {
+    return done(team.message)
+  }
+  const teamId = team ? team.value.id : null
   const userId = teamId
     ? null
     : typeof parsed.flags.user === 'string'
@@ -54,51 +59,58 @@ const keys = async (deps: Deps, parsed: Parsed): Promise<Result> => {
       : parsed.flags.all === true
         ? null
         : deps.ownUserId
-  const scope = teamId ? `team ${teamId}` : userId ? `user ${userId}` : 'all keys'
+  const scope = team ? `team ${team.value.label}` : userId ? `user ${userId}` : 'all keys'
   const found = await listKeys(deps.admin, { userId, teamId })
 
   return done(found.ok ? keysText(found.value.rows, found.value.total, scope, deps.now) : found.message)
 }
 
 const keyNew = async (deps: Deps, parsed: Parsed): Promise<Result> => {
-  const key = parseNewKey({ ...parsed, positional: parsed.positional.slice(1) })
+  const asked = parseNewKey({ ...parsed, positional: parsed.positional.slice(1) })
 
-  if (!key.ok) {
-    return done(key.message)
+  if (!asked.ok) {
+    return done(asked.message)
   }
   const isReveal = parsed.flags.reveal === true
 
   if (deps.surfaces.length === 0 && !isReveal) {
     return done('There is no clipboard here to hand the new key over. Add --reveal to print it in this output (it will be saved in the transcript).')
   }
-  const stop = await confirmed(deps, parsed, keyPreview(key.value), 'Create this key')
+  // The proxy takes any text as a team id and makes a key that can call nothing: the team has to be there first.
+  const team = asked.value.teamId === null ? null : await teamTarget(deps.admin, asked.value.teamId)
+
+  if (team && !team.ok) {
+    return done(team.message)
+  }
+  const key = team ? { ...asked.value, teamId: team.value.id } : asked.value
+  const stop = await confirmed(deps, parsed, keyPreview(key, team?.value.label), 'Create this key')
 
   if (stop) {
     return done(stop)
   }
-  const made = await generateKey(deps.admin, keyBody(key.value))
+  const made = await generateKey(deps.admin, keyBody(key))
 
   if (!made.ok) {
     return done(made.message)
   }
   const { secret, hash } = made.value
-  const label = `"${key.value.alias}" · ${maskKey(secret)}`
+  const label = `"${key.alias}" · ${maskKey(secret)}`
 
   if (isReveal) {
     return done(`Created key ${label}\nKey: ${secret}\nPrinted because of --reveal: it is now saved in this session's transcript.`, true)
   }
   if (await copied(deps, secret)) {
     return done(
-      `Created key ${label}\nCopied to the clipboard. Paste it now: the proxy cannot show it again. If the paste comes out empty, run /litellm key block ${key.value.alias} and make another.`,
+      `Created key ${label}\nCopied to the clipboard. Paste it now: the proxy cannot show it again. If the paste comes out empty, run /litellm key block ${key.alias} and make another.`,
       true,
     )
   }
   const undone = hash ? await deleteKey(deps.admin, hash) : null
 
   return undone?.ok
-    ? done(`The clipboard did not take the key, so it was not kept: key "${key.value.alias}" was deleted again. Retry, or add --reveal.`)
+    ? done(`The clipboard did not take the key, so it was not kept: key "${key.alias}" was deleted again. Retry, or add --reveal.`)
     : done(
-        `Key ${label} was created but could not be copied, and it could not be deleted either. Block it with /litellm key block ${key.value.alias}${
+        `Key ${label} was created but could not be copied, and it could not be deleted either. Block it with /litellm key block ${key.alias}${
           undone ? ` (${undone.message})` : ''
         }.`,
         true,
@@ -218,6 +230,11 @@ export const runAdmin = async (deps: Deps, command: AdminCommand, input: string)
   }
   if (command === 'grant') {
     return grant(deps, parsed)
+  }
+  const bad = unknownFlags(parsed, [])
+
+  if (bad) {
+    return done(bad)
   }
   const fallbacks = await readFallbacks(deps.admin)
 

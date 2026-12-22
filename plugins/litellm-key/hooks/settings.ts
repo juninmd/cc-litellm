@@ -1,5 +1,6 @@
 import type { PluginOptions } from 'claude-code'
 
+import type { Snapshot } from '../types'
 import type { AuthSource, EnvName, Sources } from './credentials'
 import { authSourceOf, resolveCredentials } from './credentials'
 import type { Run } from './helper'
@@ -31,6 +32,10 @@ export const configOf = (options: PluginOptions) => ({
 })
 
 export type Config = ReturnType<typeof configOf>
+
+/** Whether the Admin tab is there: the key is a proxy admin's, or an admin key is set. */
+export const isAdmin = (snapshot: Snapshot | null, config: Config): boolean =>
+  snapshot?.userRole?.startsWith('proxy_admin') === true || config.adminKey !== null
 
 const ENV_NAMES: readonly EnvName[] = [
   'ANTHROPIC_BASE_URL',

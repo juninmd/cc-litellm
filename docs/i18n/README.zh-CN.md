@@ -231,7 +231,7 @@ claude -p "/litellm csv 30" > usage.csv
 | `/litellm auth use <name>` | 为之后的读取固定一个来源,`auto` 表示撤销。先向代理校验密钥,拒绝被拒绝或不存在的密钥(`--force` 可保留被拒绝的)。由插件保存,优先于 `auth_source` 选项。 |
 | `/litellm debug` | 显示 URL 和密钥的来源（始终做掩码处理）、尝试过什么、结果如何。 |
 | `/litellm close` | 关闭面板。 |
-| `/litellm keys [--user ID \| --team ID \| --all]` | 列出密钥。默认：你自己所属用户的密钥。🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | 列出密钥。默认：你自己所属用户的密钥。🔐 |
 | `/litellm key new <alias> [flags]` | 创建密钥。🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | 禁用或恢复密钥。🔐 |
 | `/litellm key set <alias\|hash> [flags]` | 修改密钥的可用模型、限额、有效期或别名。🔐 |
@@ -281,10 +281,10 @@ claude -p "/litellm csv 30" > usage.csv
 | `--budget 10` | 花费上限，单位为美元。 |
 | `--every 30d` | 预算窗口：每 30 天重置一次（`s m h d w mo`）。 |
 | `--soft 8` | 软预警阈值。 |
-| `--models a,b` | 该密钥可调用的模型（默认：全部）。 |
+| `--models a,b` / `--models all` | 该密钥可调用的模型（默认：全部）。 |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | 速率限制。 |
 | `--expires 30d` | 经过这么长时间后，密钥失效。 |
-| `--user ID` / `--team ID` | 密钥归属方（该方的预算同样适用）。 |
+| `--user ID` / `--team ID\|alias` | 密钥归属方（该方的预算同样适用）。 |
 
 | `key set` 参数 | 含义 |
 | --- | --- |

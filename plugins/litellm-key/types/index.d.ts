@@ -220,6 +220,8 @@ export type AdminState = {
   failure: string | null
   /** What the last action said, first line. */
   message: string | null
+  /** Whether that action changed something: a refusal or a cancel is not drawn as a success. */
+  isApplied?: boolean
 }
 
 /** What the Ping tab shows: the last round of probes, the times of the rounds before it, and whether one is running. */

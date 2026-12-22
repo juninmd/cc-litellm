@@ -1,6 +1,6 @@
 import type { Budget, Snapshot } from '../types'
 import { todayOf, allowance } from './guidance'
-import { percent } from './format'
+import { usedShare } from './format'
 import type { Totals } from './history'
 import { usageOver } from './history'
 import { checkAlerts, levelOf } from './report-key'
@@ -18,7 +18,7 @@ const iso = (ms: number | null): string | null => (ms === null || Number.isNaN(n
 const budgetJson = (budget: Budget) => ({
   spend: budget.spend,
   limit: budget.limit,
-  percent: percent(budget.spend, budget.limit),
+  percent: usedShare(budget.spend, budget.limit),
   left: budget.limit === null ? null : budget.limit - budget.spend,
   period: budget.duration,
   resetAt: iso(budget.resetAt),
@@ -83,7 +83,7 @@ export const jsonReport = (snapshot: Snapshot, now: number, options: JsonOptions
         duration: item.duration,
         spend: item.spend,
         limit: item.limit,
-        percent: item.spend === null ? null : percent(item.spend, item.limit),
+        percent: item.spend === null ? null : usedShare(item.spend, item.limit),
         resetAt: iso(item.resetAt),
       })),
       modelBudgets: key.modelBudgets.map(item => ({ model: item.model, spend: item.spend, limit: item.limit, period: item.period })),

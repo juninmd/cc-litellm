@@ -232,7 +232,7 @@ Tudo acima é a UI de admin real do LiteLLM v1.99.1 refletindo o que o plugin fe
 | `/litellm auth use <name>` | Mantém uma fonte para as próximas leituras, ou `auto` para desfazer. Antes confere a chave no proxy e recusa uma rejeitada ou ausente (`--force` mantém uma rejeitada). Fica guardada pelo plugin e vale mais que a opção `auth_source`. |
 | `/litellm debug` | Mostra de onde vêm a URL e as chaves (sempre mascaradas), o que foi tentado e o resultado. |
 | `/litellm close` | Fecha o painel. |
-| `/litellm keys [--user ID \| --team ID \| --all]` | Lista chaves. Padrão: as chaves do seu próprio usuário. 🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | Lista chaves. Padrão: as chaves do seu próprio usuário. 🔐 |
 | `/litellm key new <alias> [flags]` | Cria uma chave. 🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | Bloqueia ou restaura uma chave. 🔐 |
 | `/litellm key set <alias\|hash> [flags]` | Altera os modelos, limites, validade ou alias de uma chave. 🔐 |
@@ -283,10 +283,10 @@ Ler e alterar chaves exige um admin do proxy. Defina a opção **`litellm_admin_
 | `--budget 10` | Limite de gasto em dólares. |
 | `--every 30d` | Janela do orçamento: zera a cada 30 dias (`s m h d w mo`). |
 | `--soft 8` | Limiar do alerta suave. |
-| `--models a,b` | Modelos que a chave pode chamar (padrão: todos). |
+| `--models a,b` / `--models all` | Modelos que a chave pode chamar (padrão: todos). |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | Limites de taxa. |
 | `--expires 30d` | A chave deixa de funcionar depois desse tempo. |
-| `--user ID` / `--team ID` | Quem é o dono (e cujo orçamento também se aplica). |
+| `--user ID` / `--team ID\|alias` | Quem é o dono (e cujo orçamento também se aplica). |
 
 | Flag de `key set` | Significado |
 | --- | --- |

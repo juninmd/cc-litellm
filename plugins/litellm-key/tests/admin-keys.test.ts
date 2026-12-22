@@ -26,7 +26,7 @@ describe('/litellm keys', () => {
 
     expect(all.text).toContain('2 keys · all keys')
     expect(all.text).toContain('no cap')
-    expect(team.text).toContain('team team-1')
+    expect(team.text).toContain('team platform-eng')
     expect(team.text).toContain('bob-dev')
     expect(team.text).not.toContain('alice-ci')
   })

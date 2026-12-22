@@ -1,4 +1,5 @@
-export type Placement = 'dock' | 'inline'
+/** Where the engine draws the pane; `full` and `widget` came after 2.1.289. */
+export type Placement = 'dock' | 'inline' | 'full' | 'widget'
 export type Variant = 'table' | 'stacked' | 'compact'
 
 /** Body columns from which the meters sit in a table, one line each. */

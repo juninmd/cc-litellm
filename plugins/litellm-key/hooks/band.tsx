@@ -15,11 +15,13 @@ export const overBudgetBand = ({ Box, Text }: Ui, items: readonly Exceeded[]) =>
   return (
     <Box flexDirection="column">
       <Box gap={1}>
-        <Text bold inverse color="error">
-          {' ✖ BUDGET USED UP '}
-        </Text>
+        <Box flexShrink={0}>
+          <Text bold inverse color="error">
+            {' ✖ BUDGET USED UP '}
+          </Text>
+        </Box>
         <Text bold color="error">
-          the proxy rejects requests until it resets or an admin adds budget
+          {`the proxy rejects requests until ${items.some(item => item.resets) ? 'it resets or ' : ''}an admin adds budget`}
         </Text>
       </Box>
       {items.map(item => (
@@ -27,10 +29,12 @@ export const overBudgetBand = ({ Box, Text }: Ui, items: readonly Exceeded[]) =>
           <Box width={width} flexShrink={0}>
             <Text bold>{item.label}</Text>
           </Box>
-          <Text color="error">{full}</Text>
-          <Text bold color="error">
-            {`${percent(item.spend, item.limit) ?? 100}%`.padStart(4)}
-          </Text>
+          <Box flexShrink={0} gap={1}>
+            <Text color="error">{full}</Text>
+            <Text bold color="error">
+              {`${percent(item.spend, item.limit) ?? 100}%`.padStart(4)}
+            </Text>
+          </Box>
           <Text>
             {money(item.spend)} of {money(item.limit)}
             {item.resets ? ` · resets ${item.resets}` : ''}
@@ -39,7 +43,7 @@ export const overBudgetBand = ({ Box, Text }: Ui, items: readonly Exceeded[]) =>
       ))}
       {items.some(item => item.isGrantable) && (
         <Box paddingLeft={2}>
-          <Text>An admin can raise it with /litellm grant &lt;amount&gt;; otherwise it resets as shown.</Text>
+          <Text>{`An admin can raise it with /litellm grant <amount>${items.some(item => item.isGrantable && item.resets) ? '; otherwise it resets as shown' : ''}.`}</Text>
         </Box>
       )}
       {items.some(item => !item.isGrantable) && (

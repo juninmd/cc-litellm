@@ -142,7 +142,7 @@ export const rowOf = (item: unknown, hashHint?: unknown): KeyRow | null => {
 
 export const listKeys = async (
   admin: Admin,
-  filter: { userId?: string | null; teamId?: string | null; alias?: string | null; size?: number },
+  filter: { userId?: string | null; teamId?: string | null; alias?: string | null; size?: number; page?: number; sort?: 'spend' },
 ): Promise<Outcome<{ rows: KeyRow[]; total: number }>> => {
   const path = `/key/list?${query({
     return_full_object: 'true',
@@ -150,6 +150,9 @@ export const listKeys = async (
     user_id: filter.userId,
     team_id: filter.teamId,
     key_alias: filter.alias,
+    page: filter.page,
+    sort_by: filter.sort,
+    sort_order: filter.sort && 'desc',
   })}`
   const answer = await request(admin, 'GET', path)
 

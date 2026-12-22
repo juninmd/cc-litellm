@@ -83,6 +83,9 @@ export const parseArgs = (input: string, booleans: ReadonlySet<string>): Parsed 
 
 /** Dollars: `10`, `10.5`, `$10`; positive, at most 4 decimals, below a billion. */
 export const parseMoney = (value: unknown, label: string): Outcome<number> => {
+  if (value === undefined) {
+    return { ok: false, message: `${label} is missing: a positive dollar amount such as 10 or 2.50.` }
+  }
   const text = typeof value === 'string' ? value.trim().replace(/^\$/, '') : ''
 
   if (!/^\d+(\.\d{1,4})?$/.test(text)) {

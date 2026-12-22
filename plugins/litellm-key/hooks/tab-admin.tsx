@@ -91,7 +91,8 @@ export const adminTab = (ui: Ui, props: DashboardProps, layout: Layout): RenderE
             </Text>
           </Box>
           <Button label={key.isBlocked ? 'Unblock' : 'Block'} plain onPress={() => props.onAdminDo('key', `${key.isBlocked ? 'unblock' : 'block'} ${key.hash}`)} />
-          <Button label={`+$${GRANT}`} plain onPress={() => props.onAdminDo('grant', `${GRANT} --key ${key.hash}`)} />
+          {/* With no cap there is nothing to add to: the press could only be refused. */}
+          {key.limit !== null && <Button label={`+$${GRANT}`} plain onPress={() => props.onAdminDo('grant', `${GRANT} --key ${key.hash}`)} />}
         </Box>
       ))}
       {view.teams.length > 0 && (
@@ -104,7 +105,7 @@ export const adminTab = (ui: Ui, props: DashboardProps, layout: Layout): RenderE
                   <Text bold>{truncate(team.alias ?? team.id, 20)}</Text> {cap(team.spend, team.limit)}
                 </Text>
               </Box>
-              <Button label={`+$${GRANT}`} plain onPress={() => props.onAdminDo('grant', `${GRANT} --team ${team.id}`)} />
+              {team.limit !== null && <Button label={`+$${GRANT}`} plain onPress={() => props.onAdminDo('grant', `${GRANT} --team ${team.id}`)} />}
             </Box>
           ))}
         </Box>
@@ -122,7 +123,7 @@ export const adminTab = (ui: Ui, props: DashboardProps, layout: Layout): RenderE
       {view.notes.map(note => (
         <Text dimColor>· {truncate(note, columns - 2)}</Text>
       ))}
-      {admin?.message && <Text color="success">→ {admin.message}</Text>}
+      {admin?.message && <Text color={admin.isApplied ? 'success' : 'warning'}>→ {admin.message}</Text>}
       <Box marginTop={gap} gap={2}>
         {reload}
         <Text dimColor>{clock(view.at)}</Text>

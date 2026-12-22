@@ -232,7 +232,7 @@ Yukarıdakilerin hepsi, eklentinin yaptıklarını yansıtan gerçek LiteLLM v1.
 | `/litellm auth use <name>` | Sonraki okumalar için bir kaynağı tutar, geri almak için `auto`. Önce anahtarı proxy'de kontrol eder; reddedilmiş veya olmayanı geri çevirir (`--force` reddedileni yine tutar). Eklenti saklar ve `auth_source` seçeneğinden önce gelir. |
 | `/litellm debug` | URL'nin ve anahtarların nereden geldiğini (her zaman maskeli), nelerin denendiğini ve sonucu gösterir. |
 | `/litellm close` | Paneli kapatır. |
-| `/litellm keys [--user ID \| --team ID \| --all]` | Anahtarları listeler. Varsayılan: kendi kullanıcınızın anahtarları. 🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | Anahtarları listeler. Varsayılan: kendi kullanıcınızın anahtarları. 🔐 |
 | `/litellm key new <alias> [flags]` | Anahtar oluşturur. 🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | Bir anahtarı engeller veya geri açar. 🔐 |
 | `/litellm key set <alias\|hash> [flags]` | Bir anahtarın modellerini, limitlerini, son kullanma tarihini veya alias'ını değiştirir. 🔐 |
@@ -283,10 +283,10 @@ Anahtarları okumak ve değiştirmek için proxy admin yetkisi gerekir. **`litel
 | `--budget 10` | Dolar cinsinden harcama üst sınırı. |
 | `--every 30d` | Bütçe penceresi: her 30 günde bir sıfırlanır (`s m h d w mo`). |
 | `--soft 8` | Yumuşak uyarı eşiği. |
-| `--models a,b` | Anahtarın çağırabileceği modeller (varsayılan: hepsi). |
+| `--models a,b` / `--models all` | Anahtarın çağırabileceği modeller (varsayılan: hepsi). |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | Hız sınırları. |
 | `--expires 30d` | Anahtar bu süre sonunda çalışmayı bırakır. |
-| `--user ID` / `--team ID` | Sahibi kim (ve kimin bütçesi de geçerli olur). |
+| `--user ID` / `--team ID\|alias` | Sahibi kim (ve kimin bütçesi de geçerli olur). |
 
 | `key set` bayrağı | Anlamı |
 | --- | --- |
