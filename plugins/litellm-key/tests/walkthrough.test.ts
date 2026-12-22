@@ -198,11 +198,13 @@ describe('the pane', () => {
     const { clock } = boot(on, { routes: { ...standardRoutes(), '/key/info': reply(200, keyBody({ spend: 50, budget_reset_at: null, budget_duration: null })) } })
 
     await start($, clock)
+    // Named, not inline: older Claude Code types do not know isCollapsed, newer ones require it.
+    const band = { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} }
     const ui = await $.ui.mount({
       plugin: 'litellm-key',
       surface: 'terminal',
       component: 'AbovePrompt',
-      props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+      props: band,
     })
 
     expect(await ui.find({ type: 'Text', text: /until an admin adds budget/ })).toBeDefined()
