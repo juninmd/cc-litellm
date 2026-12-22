@@ -66,8 +66,8 @@ export const dashboard = (ui: Ui, shown: DashboardProps): RenderElement => {
   const { Box, Text, Button } = ui
   const { snapshot, failure, isLoading, now } = props
   const compact = isCompactAt(props.placement, props.columns, props.isCompact)
-  // Titles and hairlines cost rows: only the dock, which has them to spare, gets them.
-  const hasSections = !compact && props.placement === 'dock'
+  // Titles and hairlines cost rows: only the dock and the full screen, which have them to spare, get them.
+  const hasSections = !compact && (props.placement === 'dock' || props.placement === 'full')
   const gap = compact ? 0 : 1
   // A tab with nothing in it has nothing to copy: the usage report of no history is a sentence, not a report.
   const canCopy = snapshot !== null && !(props.tab === 'usage' && snapshot.usage === null)

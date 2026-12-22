@@ -232,7 +232,7 @@ Todo lo anterior es la interfaz de administración real de LiteLLM v1.99.1 refle
 | `/litellm auth use <name>` | Mantiene una fuente para las próximas lecturas, o `auto` para deshacer. Antes comprueba la clave en el proxy y rechaza una rechazada o ausente (`--force` mantiene una rechazada). La guarda el plugin y prevalece sobre la opción `auth_source`. |
 | `/litellm debug` | Muestra de dónde salen la URL y las claves (siempre enmascaradas), qué se intentó y el resultado. |
 | `/litellm close` | Cierra el panel. |
-| `/litellm keys [--user ID \| --team ID \| --all]` | Lista claves. Por defecto: las claves de tu propio usuario. 🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | Lista claves. Por defecto: las claves de tu propio usuario. 🔐 |
 | `/litellm key new <alias> [flags]` | Crea una clave. 🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | Bloquea o restablece una clave. 🔐 |
 | `/litellm key set <alias\|hash> [flags]` | Cambia los modelos, límites, vencimiento o alias de una clave. 🔐 |
@@ -283,10 +283,10 @@ Leer y modificar claves requiere ser administrador del proxy. Define la opción 
 | `--budget 10` | Tope de gasto en dólares. |
 | `--every 30d` | Ventana de presupuesto: se reinicia cada 30 días (`s m h d w mo`). |
 | `--soft 8` | Umbral de alerta suave. |
-| `--models a,b` | Modelos que la clave puede invocar (por defecto, todos). |
+| `--models a,b` / `--models all` | Modelos que la clave puede invocar (por defecto, todos). |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | Límites de tasa. |
 | `--expires 30d` | La clave deja de funcionar pasado este tiempo. |
-| `--user ID` / `--team ID` | Quién la posee (y cuyo presupuesto también se aplica). |
+| `--user ID` / `--team ID\|alias` | Quién la posee (y cuyo presupuesto también se aplica). |
 
 | Flag de `key set` | Significado |
 | --- | --- |

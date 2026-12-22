@@ -232,7 +232,7 @@ Team हर member के खर्च पर cap लगा सकती है 
 | `/litellm auth use <name>` | अगली रीडिंग के लिए एक स्रोत रखता है, या पलटने के लिए `auto`। पहले proxy पर key जाँचता है और अस्वीकृत या गायब key को मना कर देता है (`--force` अस्वीकृत को भी रखता है)। plugin इसे सहेजता है और यह `auth_source` option से ऊपर है। |
 | `/litellm debug` | दिखाता है कि URL और keys कहाँ से आ रही हैं (हमेशा masked), क्या-क्या आज़माया गया और नतीजा क्या रहा। |
 | `/litellm close` | Pane बंद करता है। |
-| `/litellm keys [--user ID \| --team ID \| --all]` | Keys की list। Default: आपके अपने user की keys। 🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | Keys की list। Default: आपके अपने user की keys। 🔐 |
 | `/litellm key new <alias> [flags]` | Key बनाता है। 🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | Key को block करता है या वापस चालू करता है। 🔐 |
 | `/litellm key set <alias\|hash> [flags]` | Key के models, limits, expiry या alias बदलता है। 🔐 |
@@ -283,10 +283,10 @@ Keys को पढ़ने और बदलने के लिए proxy admin 
 | `--budget 10` | Spend की सीमा, dollars में। |
 | `--every 30d` | Budget window: हर 30 दिन में reset होता है (`s m h d w mo`)। |
 | `--soft 8` | Soft alert threshold। |
-| `--models a,b` | वे models जिन्हें key call कर सकती है (default: सभी)। |
+| `--models a,b` / `--models all` | वे models जिन्हें key call कर सकती है (default: सभी)। |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | Rate limits। |
 | `--expires 30d` | इतने समय बाद key काम करना बंद कर देती है। |
-| `--user ID` / `--team ID` | Key का मालिक कौन है (और किसका budget भी लागू होता है)। |
+| `--user ID` / `--team ID\|alias` | Key का मालिक कौन है (और किसका budget भी लागू होता है)। |
 
 | `key set` flag | मतलब |
 | --- | --- |

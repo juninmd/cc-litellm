@@ -19,7 +19,7 @@ import { pinged, pinging } from './ping-state'
 import { ping, pingRound } from './probe'
 import type { Session } from './session'
 import { createSession } from './session'
-import { configOf } from './settings'
+import { configOf, isAdmin } from './settings'
 import { dashboard } from './view'
 
 const PANE = 'litellm-key'
@@ -165,7 +165,7 @@ const contextOf = ($: EngineInterface, session: Session, pane: PaneMode): Comman
     },
     closePane: async () => void (await $.ui.close({ id: PANE })),
     sleep: ms => $.clock.sleep(ms),
-    view: async () => ({ tab: await read($, viewState), range: await read($, rangeState) }),
+    view: async () => ({ tab: await read($, viewState), range: await read($, rangeState), ping: await read($, pingState), admin: await read($, adminState) }),
     copy: async text => {
       try {
         return await $.ui.copy({ text })
@@ -259,7 +259,7 @@ export const register: Register = (on, options) => {
       day,
       ping,
       admin,
-      isAdmin: snapshot?.userRole?.startsWith('proxy_admin') === true || config.adminKey !== null,
+      isAdmin: isAdmin(snapshot, config),
       onAdminLoad: () => void runAdminTab($, session),
       onAdminDo: (command, input) => void runAdminTab($, session, { command, input }),
       onPing: () => void runPingTab($, session),

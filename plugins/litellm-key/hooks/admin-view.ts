@@ -3,8 +3,12 @@ import type { Admin, KeyRow } from './admin'
 import { fail, listKeys, ok, request } from './admin'
 import type { Outcome } from './args'
 import { isObject, num, str } from './json'
+import { parseModelNames } from './parsers'
 
 const TOP = 6
+// A page of /key/list holds 100 keys at most; past this many pages the rest is left out, and a note says so.
+const PAGE = 100
+const MAX_PAGES = 10
 const DAY_MS = 86_400_000
 // A key this close to its cap, or this close to expiring, will stop someone soon.
 const NEAR_SHARE = 0.8
@@ -22,7 +26,7 @@ const shareOf = (row: Pick<KeyRow, 'spend' | 'limit'>): number | null =>
 export const needsAttention = (rows: readonly KeyRow[], now: number): AdminAttention[] =>
   rows
     .flatMap(row => {
-      if (row.isBlocked) {
+      if (row.isBlocked || (row.expiresAt !== null && row.expiresAt <= now)) {
         return []
       }
       const share = shareOf(row)
@@ -31,7 +35,7 @@ export const needsAttention = (rows: readonly KeyRow[], now: number): AdminAtten
           ? 'spent'
           : share !== null && share >= NEAR_SHARE
             ? 'near'
-            : row.expiresAt !== null && row.expiresAt > now && row.expiresAt - now <= EXPIRING_MS
+            : row.expiresAt !== null && row.expiresAt - now <= EXPIRING_MS
               ? 'expiring'
               : null
 
@@ -76,13 +80,29 @@ export const parseModelSpend = (value: unknown): AdminView['models'] =>
     .sort((a, b) => b.spend - a.spend)
     .slice(0, TOP)
 
+/** Every key, the ones that spent most first, and what is missing: a key near its cap is seldom on the first page. */
+const allKeys = async (admin: Admin): Promise<Outcome<{ rows: KeyRow[]; total: number; notes: string[] }>> => {
+  const first = await listKeys(admin, { size: PAGE, sort: 'spend' })
+
+  if (!first.ok) {
+    return first
+  }
+  const { rows, total } = first.value
+  const pages = rows.length < PAGE ? 1 : Math.min(MAX_PAGES, Math.ceil(total / PAGE))
+  const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, at) => listKeys(admin, { size: PAGE, sort: 'spend', page: at + 2 })))
+  // A key that moved between two pages while they were read shows once.
+  const found = [...new Map([...rows, ...rest.flatMap(page => (page.ok ? page.value.rows : []))].map(row => [row.hash, row])).values()]
+
+  return ok({ rows: found, total, notes: found.length < total ? [`keys: only ${found.length} of ${total} were read`] : [] })
+}
+
 /**
  * What an admin sees at a glance: the keys that spent most, the teams, the models and how many are configured. The key
  * list is what proves the token is an admin's; the rest is optional, and a miss becomes a note, not a failure.
  */
 export const readAdminView = async (admin: Admin, now: number): Promise<Outcome<AdminView>> => {
   const [keys, teams, models, info] = await Promise.all([
-    listKeys(admin, { size: 100 }),
+    allKeys(admin),
     request(admin, 'GET', '/team/list'),
     request(admin, 'GET', '/global/spend/models?limit=10'),
     request(admin, 'GET', '/model/info'),
@@ -92,6 +112,7 @@ export const readAdminView = async (admin: Admin, now: number): Promise<Outcome<
     return fail(keys.message)
   }
   const notes = [
+    ...keys.value.notes,
     ...(teams.ok ? [] : ['teams: ' + teams.message.split('\n')[0]]),
     ...(models.ok ? [] : ['model spend: ' + models.message.split('\n')[0]]),
   ]
@@ -106,7 +127,7 @@ export const readAdminView = async (admin: Admin, now: number): Promise<Outcome<
     attention: needsAttention(keys.value.rows, now),
     teams: teams.ok ? parseTeams(teams.value) : [],
     models: models.ok ? parseModelSpend(models.value) : [],
-    modelCount: info.ok ? listOf(info.value, 'data').length : null,
+    modelCount: info.ok ? (parseModelNames(info.value)?.length ?? null) : null,
     notes,
   })
 }

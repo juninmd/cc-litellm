@@ -1,5 +1,6 @@
 import type { ActivityDay, KeyInfo, Usage } from '../types'
 import { clean, utcDay } from './format'
+import type { Json } from './json'
 import { isObject, num } from './json'
 
 // The pane lists this many models of the week; past that the long tail is noise.
@@ -46,6 +47,27 @@ const quiet = (date: string): ActivityDay => ({
   models: [],
 })
 
+const modelsIn = (breakdown: unknown, field: 'models' | 'model_groups'): [string, Json][] =>
+  Object.entries(isObject(breakdown) && isObject(breakdown[field]) ? breakdown[field] : {}).map(([name, entry]) => [
+    name,
+    isObject(entry) && isObject(entry.metrics) ? entry.metrics : {},
+  ])
+
+const requestsOf = (entries: readonly [string, Json][]): number =>
+  entries.reduce((total, [, metrics]) => total + amount(metrics.api_requests), 0)
+
+/**
+ * The models of a day by the names the key calls them by (`model_groups`: "cloud/auto"), as the model list and the prices
+ * do, and not by the deployment behind each (`models`: "openai/gpt-5"). A proxy too old to report the groups, or that
+ * counts fewer requests in them than there were, leaves the deployments.
+ */
+const namedModels = (breakdown: unknown): [string, Json][] => {
+  const groups = modelsIn(breakdown, 'model_groups')
+  const deployments = modelsIn(breakdown, 'models')
+
+  return groups.length > 0 && requestsOf(groups) >= requestsOf(deployments) ? groups : deployments
+}
+
 /**
  * The activity endpoint as the last `days` of history, day by day with the models of each, and the last week of it in
  * totals. `days` runs from the oldest to today; a day the proxy did not list is a quiet one.
@@ -84,11 +106,9 @@ export const parseUsage = (body: unknown, days: readonly string[]): Usage | null
       total.output += amount(metrics.completion_tokens)
       total.cacheRead += amount(metrics.cache_read_input_tokens)
     }
-    const models = isObject(result.breakdown) && isObject(result.breakdown.models) ? result.breakdown.models : {}
 
-    for (const [name, entry] of Object.entries(models)) {
+    for (const [name, own] of namedModels(result.breakdown)) {
       const model = clean(name)
-      const own = isObject(entry) && isObject(entry.metrics) ? entry.metrics : {}
       const modelSpend = amount(own.spend)
       const requests = amount(own.api_requests)
 

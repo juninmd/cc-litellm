@@ -1,6 +1,7 @@
 import type { ViewName } from '../types'
 import type { AdminCommand } from './admin-commands'
 import { GRANT_HELP, KEY_HELP, runAdmin } from './admin-commands'
+import { readAdminView } from './admin-view'
 import type { CommandContext, CommandResult } from './command-context'
 import { report } from './command-context'
 import {
@@ -20,6 +21,8 @@ import { clock, maskKey, money, redact, truncate, withoutCredentials } from './f
 import { contextLine } from './context'
 import { speedLine } from './speed'
 import { oneLine, summaryText } from './summary'
+import { isAdmin } from './settings'
+import { adminText } from './tab-admin'
 import { textOf } from './tab-text'
 import { closest, splitWords } from './words'
 
@@ -50,7 +53,7 @@ const HELP = [
   '/litellm close            close the pane',
   '',
   'Admin commands (need litellm_admin_key, or a key that may manage keys):',
-  '/litellm keys [--user ID | --team ID | --all]',
+  '/litellm keys [--user ID | --team ID|alias | --all]',
   KEY_HELP,
   GRANT_HELP,
   '/litellm org [id|alias]',
@@ -123,22 +126,48 @@ const debugText = async (ctx: CommandContext): Promise<string> => {
   return lines.join('\n')
 }
 
+/** A tab where nothing draws. Ping and Admin read what they show when they open, so they are read here too. */
+const tabAsText = async (ctx: CommandContext, tab: ViewName | null): Promise<CommandResult> => {
+  const view = await ctx.view()
+  const shown = tab ?? view.tab
+
+  if (shown === 'ping') {
+    return ctx.ping()
+  }
+  if (shown === 'admin') {
+    const ready = await ctx.admin()
+    const read = 'deps' in ready ? await readAdminView(ready.deps.admin, ready.deps.now) : null
+
+    return { text: read === null ? ('text' in ready ? ready.text : '') : read.ok ? adminText(read.value) : read.message }
+  }
+
+  return { text: await report(ctx, textOf(shown, view.range, ctx.session.state.config)) }
+}
+
 /** Opens the pane, on `tab` when one is given, and answers with what to print: a line, or the tab as text if nothing draws. */
-const showPane = async (ctx: CommandContext, tab: ViewName | null): Promise<string> => {
+const showPane = async (ctx: CommandContext, tab: ViewName | null): Promise<CommandResult> => {
   const reading = ctx.ensureFresh()
 
   if ((await ctx.surfaces()).length === 0) {
     await reading
-    const view = await ctx.view()
 
-    return report(ctx, textOf(tab ?? view.tab, view.range, ctx.session.state.config))
+    return tabAsText(ctx, tab)
+  }
+  if (tab === 'admin') {
+    await reading
+    const { config, latest } = ctx.session.state
+
+    // The pane would show the overview in its place, with no word on why.
+    if (latest.snapshot && !isAdmin(latest.snapshot, config)) {
+      return { text: 'The Admin tab is for proxy admins. Set litellm_admin_key with: claude plugin configure litellm-key' }
+    }
   }
   const opened = await ctx.openPane(tab)
 
   await Promise.race([reading, ctx.sleep(PANE_WAIT_MS)])
   const line = await report(ctx, (snapshot, now) => oneLine(snapshot, now))
 
-  return opened.isPlaced ? line : `${line}\nThe pane could not be shown (${opened.reason}). Use /litellm info instead.`
+  return { text: opened.isPlaced ? line : `${line}\nThe pane could not be shown (${opened.reason}). Use /litellm info instead.` }
 }
 
 /** Runs `/litellm <args>` and answers with the text to print. */
@@ -151,19 +180,16 @@ export const runCommand = async (ctx: CommandContext, args: string): Promise<Com
       case '':
       case 'pane':
       case 'open':
-        return { text: await showPane(ctx, null) }
+        return showPane(ctx, null)
       case 'tab':
       case 'view': {
         const named = rest[0] ?? ''
         const tab = viewNamed(named)
         const guess = tab === null ? closest(named, VIEWS) : null
 
-        return {
-          text:
-            tab === null
-              ? `Unknown tab "${truncate(named, 30)}".${guess === null ? '' : ` Did you mean "${guess}"?`} The tabs are ${VIEWS.join(', ')}.`
-              : await showPane(ctx, tab),
-        }
+        return tab === null
+          ? { text: `${named === '' ? 'Which tab?' : `Unknown tab "${truncate(named, 30)}".`}${guess === null ? '' : ` Did you mean "${guess}"?`} The tabs are ${VIEWS.join(', ')}.` }
+          : showPane(ctx, tab)
       }
       case 'close':
       case 'hide':

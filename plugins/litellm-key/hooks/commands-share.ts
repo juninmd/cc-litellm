@@ -7,7 +7,7 @@ import { compareReport } from './report-days'
 import { jsonReport } from './report-json'
 import { paceReport } from './report-key'
 import { NO_HISTORY, usageCsv } from './report-usage'
-import type { Config } from './settings'
+import type { TextOptions } from './tab-text'
 import { TAB_WHAT, textOf } from './tab-text'
 import { rangeIn } from './words'
 
@@ -20,7 +20,7 @@ const REPORTS = 'overview, usage, models, details, pace, compare, csv, json'
 type Named = { build: (snapshot: Snapshot, now: number) => string; what: string; needsUsage: boolean }
 
 /** `name` as a report (none given: the tab that is showing); null for a name that is no report. */
-const namedReport = (name: string, tab: ViewName, range: number, config: Config): Named | null => {
+const namedReport = (name: string, tab: ViewName, range: number, config: TextOptions & { dailyAlert: number }): Named | null => {
   switch (name.toLowerCase()) {
     case '':
       return { build: textOf(tab, range, config), what: TAB_WHAT[tab], needsUsage: tab === 'usage' }
@@ -61,7 +61,7 @@ const requested = async (
   const { config } = ctx.session.state
   const view = await ctx.view()
   const range = rangeIn(words.slice(1), RANGES, view.range)
-  const named = namedReport(name, fallback ?? 'overview', range, config)
+  const named = namedReport(name, fallback ?? 'overview', range, { ...config, ping: view.ping ?? null, admin: view.admin ?? null })
 
   if (named === null) {
     return `Unknown report "${truncate(name, 30)}". The reports are ${REPORTS}.`

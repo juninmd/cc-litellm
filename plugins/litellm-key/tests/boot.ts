@@ -93,7 +93,7 @@ export const boot = (on: On, setup: Setup = {}) => {
   on('http.fetch', async (_$, e) => {
     const answer = await net.http(e.url, e.init?.headers ?? {}, {
       method: e.init?.method ?? 'GET',
-      ...(e.init?.body === undefined ? {} : { body: e.init.body }),
+      ...(typeof e.init?.body === 'string' ? { body: e.init.body } : {}),
     })
 
     return { value: { status: answer.status, ok: answer.status < 300, headers: {}, text: answer.text } }

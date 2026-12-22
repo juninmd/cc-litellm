@@ -119,7 +119,7 @@ export const facts = (snapshot: Snapshot, now: number): Row[] => {
 
   add('Plan', planned && planned.text, planned?.tone)
   add('Headroom', headroomText(snapshot))
-  add('Models', `${modelsText(snapshot)}${snapshot.models ? ` (${snapshot.models.length})` : ''}`)
+  add('Models', `${modelsText(snapshot)}${snapshot.models?.length ? ` (${snapshot.models.length})` : ''}`)
   if (key.lifetimeSpend !== null && key.lifetimeSpend > key.budget.spend + 0.005) {
     add('Lifetime', `${money(key.lifetimeSpend)} across budget resets`)
   }

@@ -40,7 +40,7 @@ export const packFacts = (rows: readonly Row[], width: number): Row[][] => {
 export type Frame = {
   /** The compact layout is in force: one line a meter, the facts side by side. */
   compact: boolean
-  /** Titles and hairlines cost rows: only the dock, which has them to spare, gets them. */
+  /** Titles and hairlines cost rows: only the dock and the full screen, which have them to spare, get them. */
   hasSections: boolean
   /** Blank rows between the blocks. */
   gap: number
@@ -109,7 +109,9 @@ export const overviewBody = (ui: Ui, props: DashboardProps, snapshot: Snapshot, 
                     <Text bold>Last 7 days</Text>
                   </Box>
                 )}
-                <Text bold>{usage.spark}</Text>
+                <Box flexShrink={0}>
+                  <Text bold>{usage.spark}</Text>
+                </Box>
                 <Text>{usage.rest}</Text>
               </Box>
               {hasSections && <Text>{usage.days}</Text>}

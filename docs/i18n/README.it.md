@@ -231,7 +231,7 @@ Tutto quanto sopra è la vera UI admin di LiteLLM v1.99.1 che riflette ciò che 
 | `/litellm auth use <name>` | Mantiene una fonte per le prossime letture, o `auto` per annullare. Prima controlla la chiave sul proxy e rifiuta una rifiutata o assente (`--force` ne mantiene una rifiutata). È salvata dal plugin e prevale sull'opzione `auth_source`. |
 | `/litellm debug` | Mostra da dove arrivano l'URL e le chiavi (sempre mascherate), cosa è stato provato e il risultato. |
 | `/litellm close` | Chiude il pannello. |
-| `/litellm keys [--user ID \| --team ID \| --all]` | Elenca le chiavi. Predefinito: le chiavi del tuo utente. 🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | Elenca le chiavi. Predefinito: le chiavi del tuo utente. 🔐 |
 | `/litellm key new <alias> [flags]` | Crea una chiave. 🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | Blocca o ripristina una chiave. 🔐 |
 | `/litellm key set <alias\|hash> [flags]` | Modifica modelli, limiti, scadenza o alias di una chiave. 🔐 |
@@ -281,10 +281,10 @@ Leggere e modificare le chiavi richiede un admin del proxy. Imposta l'opzione **
 | `--budget 10` | Tetto di spesa in dollari. |
 | `--every 30d` | Finestra di budget: si azzera ogni 30 giorni (`s m h d w mo`). |
 | `--soft 8` | Soglia di avviso soft. |
-| `--models a,b` | Modelli che la chiave può chiamare (predefinito: tutti). |
+| `--models a,b` / `--models all` | Modelli che la chiave può chiamare (predefinito: tutti). |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | Rate limit. |
 | `--expires 30d` | La chiave smette di funzionare dopo questo intervallo. |
-| `--user ID` / `--team ID` | Chi ne è proprietario (e il cui budget si applica a sua volta). |
+| `--user ID` / `--team ID\|alias` | Chi ne è proprietario (e il cui budget si applica a sua volta). |
 
 | Flag di `key set` | Significato |
 | --- | --- |

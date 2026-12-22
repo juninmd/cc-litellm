@@ -231,7 +231,7 @@ Alles oben Gezeigte ist die echte Admin-UI von LiteLLM v1.99.1, die widerspiegel
 | `/litellm auth use <name>` | Behält eine Quelle für die nächsten Lesungen, oder `auto`, um es rückgängig zu machen. Prüft den Key vorher beim Proxy und lehnt einen abgelehnten oder fehlenden ab (`--force` behält einen abgelehnten). Wird vom Plugin gespeichert und hat Vorrang vor der Option `auth_source`. |
 | `/litellm debug` | Zeigt, woher URL und Keys kommen (immer maskiert), was versucht wurde und das Ergebnis. |
 | `/litellm close` | Schließt das Panel. |
-| `/litellm keys [--user ID \| --team ID \| --all]` | Listet Keys auf. Standard: die Keys deines eigenen Users. 🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | Listet Keys auf. Standard: die Keys deines eigenen Users. 🔐 |
 | `/litellm key new <alias> [flags]` | Legt einen Key an. 🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | Sperrt einen Key oder gibt ihn wieder frei. 🔐 |
 | `/litellm key set <alias\|hash> [flags]` | Ändert Modelle, Limits, Ablauf oder Alias eines Keys. 🔐 |
@@ -281,10 +281,10 @@ Lesen und Ändern von Keys erfordert einen Proxy-Admin. Setze die Option **`lite
 | `--budget 10` | Ausgabenlimit in Dollar. |
 | `--every 30d` | Budgetfenster: Es wird alle 30 Tage zurückgesetzt (`s m h d w mo`). |
 | `--soft 8` | Schwellwert für den Soft-Alert. |
-| `--models a,b` | Modelle, die der Key aufrufen darf (Standard: alle). |
+| `--models a,b` / `--models all` | Modelle, die der Key aufrufen darf (Standard: alle). |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | Rate Limits. |
 | `--expires 30d` | Nach dieser Zeit funktioniert der Key nicht mehr. |
-| `--user ID` / `--team ID` | Wem er gehört (und dessen Budget ebenfalls gilt). |
+| `--user ID` / `--team ID\|alias` | Wem er gehört (und dessen Budget ebenfalls gilt). |
 
 | `key set`-Flag | Bedeutung |
 | --- | --- |

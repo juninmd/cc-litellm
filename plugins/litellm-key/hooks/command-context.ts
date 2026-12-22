@@ -1,4 +1,4 @@
-import type { Failure, Snapshot, ViewName } from '../types'
+import type { AdminState, Failure, PingState, Snapshot, ViewName } from '../types'
 import type { Deps } from './admin-commands'
 import type { Session } from './session'
 import { failureText } from './summary'
@@ -19,7 +19,7 @@ export type CommandContext = {
   closePane: () => Promise<void>
   sleep: (ms: number) => Promise<void>
   /** The tab the pane shows and the range of its usage: what `copy` and `share` mean by "this". */
-  view: () => Promise<{ tab: ViewName; range: number }>
+  view: () => Promise<{ tab: ViewName; range: number; ping?: PingState | null; admin?: AdminState | null }>
   copy: (text: string) => Promise<{ isCopied: boolean; reason?: string | undefined }>
   ping: () => Promise<{ text: string; exitCode?: number }>
   auth: (words: string[]) => Promise<{ text: string; exitCode?: number; isChanged?: boolean }>

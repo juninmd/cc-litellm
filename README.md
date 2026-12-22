@@ -228,7 +228,7 @@ Everything above is the real LiteLLM v1.99.1 admin UI reflecting what the plugin
 | `/litellm auth use <name>` | Keep one source for the next readings, or `auto` to undo. It checks the key against the proxy first and refuses one that is rejected or missing (`--force` keeps a rejected one). It is stored by the plugin and wins over the `auth_source` option. |
 | `/litellm debug` | Show where the URL and the keys come from (always masked), what was tried, the result. |
 | `/litellm close` | Close the pane. |
-| `/litellm keys [--user ID \| --team ID \| --all]` | List keys. Default: the keys of your own user. 🔐 |
+| `/litellm keys [--user ID \| --team ID\|alias \| --all]` | List keys. Default: the keys of your own user. 🔐 |
 | `/litellm key new <alias> [flags]` | Create a key. 🔐 |
 | `/litellm key block <alias\|hash>` / `unblock` | Block or restore a key. 🔐 |
 | `/litellm key set <alias\|hash> [flags]` | Change the models, limits, expiry or alias of a key. 🔐 |
@@ -295,10 +295,10 @@ Reads and changes of keys need a proxy admin. Set the **`litellm_admin_key`** op
 | `--budget 10` | Spend cap in dollars. |
 | `--every 30d` | Budget window: it resets every 30 days (`s m h d w mo`). |
 | `--soft 8` | Soft alert threshold. |
-| `--models a,b` | Models the key may call (default: all). |
+| `--models a,b` / `--models all` | Models the key may call (default: all). |
 | `--rpm 60` / `--tpm 100000` / `--parallel 4` | Rate limits. |
 | `--expires 30d` | The key stops working after this long. |
-| `--user ID` / `--team ID` | Who owns it (and whose budget also applies). |
+| `--user ID` / `--team ID\|alias` | Who owns it (and whose budget also applies). |
 
 | `key set` flag | Meaning |
 | --- | --- |
@@ -379,7 +379,7 @@ All options are optional (Claude Code says at install that they are "not set"; t
 | `/v1/models` | The models actually allowed. Every 10 min. |
 | `/model_group/info` | Price per token and context window of those models (the proxy answers for all of its models; the plugin keeps the allowed ones). Every 10 min. |
 | `/user/daily/activity` | Spend, requests, tokens and models of the last 30 days, day by day. Every 10 min. |
-| `/health/readiness` | LiteLLM's version and whether its database is connected. Every 10 min; when the proxy will not say, nothing is shown, not even a note. |
+| `/health/readiness` | LiteLLM's version (v1.114 no longer says it here) and whether its database is connected. Every 10 min; when the proxy will not say, nothing is shown, not even a note. |
 
 The reads marked every 10 min happen every 3 minutes while a `daily_alert` is set: today's spend is what it watches.
 

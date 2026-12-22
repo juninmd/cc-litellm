@@ -30,7 +30,7 @@ export const stepAdmin = async (link: AdminLink, before: AdminState | null, acti
     const view = await readAdminView(ready.deps.admin, ready.deps.now)
 
     return {
-      state: { view: view.ok ? view.value : had, isLoading: false, failure: view.ok ? null : view.message, message },
+      state: { view: view.ok ? view.value : had, isLoading: false, failure: view.ok ? null : view.message, message, isApplied: outcome?.isChanged === true },
       isChanged: outcome?.isChanged === true,
     }
   } catch {

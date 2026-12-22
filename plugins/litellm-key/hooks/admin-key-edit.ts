@@ -2,7 +2,7 @@ import type { Admin, Json } from './admin'
 import { fail, ok, query, request, resolveKey } from './admin'
 import type { Deps, Result } from './admin-flow'
 import { confirmed, done } from './admin-flow'
-import { unknownFlags } from './admin-plan'
+import { parseModelList, unknownFlags } from './admin-plan'
 import type { Outcome, Parsed } from './args'
 import { compact, money, percent, until } from './format'
 import { date, isObject, num, str, strings } from './json'
@@ -30,7 +30,6 @@ export type KeyDetails = {
 }
 
 const ALIAS = /^[A-Za-z0-9][\w.@:/-]{0,79}$/
-const MODEL = /^[\w.:/@+][\w.:/@+-]{0,99}$/
 const DURATION = /^([1-9]\d{0,5}(mo|s|m|h|d|w)|never)$/
 const EDIT_FLAGS = ['models', 'rpm', 'tpm', 'parallel', 'expires', 'alias', 'yes', 'dry-run'] as const
 const LIMITS = [
@@ -71,14 +70,12 @@ export const parseKeyEdit = (parsed: Parsed): Outcome<{ ref: string; edit: KeyEd
     return fail(problem.message)
   }
   if (flags.models !== undefined) {
-    const text = typeof flags.models === 'string' ? flags.models.trim() : ''
-    const isAll = text.toLowerCase() === 'all'
-    const names = isAll ? [] : text.split(',').map(name => name.trim()).filter(Boolean)
+    const models = parseModelList(flags.models)
 
-    if (!isAll && (names.length === 0 || names.some(name => !MODEL.test(name) || name.toLowerCase() === 'all'))) {
-      return fail('--models takes model names separated by commas, or all, e.g. --models cloud/auto,cloud/auto-long')
+    if (!models.ok) {
+      return models
     }
-    edit.models = names
+    edit.models = models.value
   }
   if (flags.expires !== undefined) {
     const text = typeof flags.expires === 'string' ? flags.expires.trim().toLowerCase() : ''

@@ -4,7 +4,7 @@ import { boot, run, start } from './boot'
 import { keyBody, reply, standardRoutes } from './support'
 
 describe('the over-budget band', () => {
-  const BAND = { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 100, isFocused: false, scroll: { offset: 0, bodyRows: 10 }, view: {} } as const
+  const BAND = { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 100, isFocused: false, scroll: { offset: 0, bodyRows: 10 }, view: {} } as const
   const mountBand = ($: Engine, surface: 'terminal' | 'desktop', hasSurvey = false) =>
     $.ui.mount({ plugin: 'litellm-key', surface, component: 'AbovePrompt', props: { ...BAND, hasSurvey } })
   // When the hook yields (next), the test engine has nothing else that draws the band: that is the "not shown" case.
