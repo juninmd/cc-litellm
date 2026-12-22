@@ -2,6 +2,13 @@
 
 <!-- Written by release-please from Conventional Commits (see RELEASING.md). Edit the release PR, not this file. -->
 
+## [0.15.1](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.15.0...litellm-key--v0.15.1) (2026-12-22)
+
+
+### Fixed
+
+* **litellm-key:** team aliases, top keys by spend and model names on a real proxy ([#56](https://github.com/juninmd/cc-litellm/issues/56)) ([f1dbb2a](https://github.com/juninmd/cc-litellm/commit/f1dbb2aedcff67eb26416d06d2d17eb6bfd9364d))
+
 ## [0.15.0](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.14.1...litellm-key--v0.15.0) (2026-12-20)
 
 
