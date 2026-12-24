@@ -89,7 +89,7 @@ export const checkCommand = async (ctx: CommandContext, word: string | undefined
   }
   await ctx.ensureFresh()
   const { snapshot, failure } = ctx.session.state.latest
-  const verdict = checkVerdict(snapshot, failure, await ctx.now(), warn, config.dailyAlert)
+  const verdict = checkVerdict(snapshot, failure, await ctx.now(), warn, config.dailyAlert, config.runwayAlertDays)
 
   return { text: verdict.text, exitCode: verdict.exitCode }
 }
@@ -111,6 +111,7 @@ export const jsonCommand = async (ctx: CommandContext): Promise<CommandResult> =
     text: jsonReport(got.snapshot, got.now, {
       warnPercent: config.warnPercent,
       dailyAlert: config.dailyAlert,
+      runwayAlertDays: config.runwayAlertDays,
       stale: got.failure?.message ?? null,
     }),
   }
