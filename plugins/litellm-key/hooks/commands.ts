@@ -102,7 +102,7 @@ const debugText = async (ctx: CommandContext): Promise<string> => {
   const { snapshot, failure } = latest
   const lines = [
     `Refresh every ${config.refreshSeconds}s · status line ${config.isStatusShown ? 'on' : 'off'} · related ${config.isRelatedShown ? 'on' : 'off'} · usage ${config.isUsageShown ? 'on' : 'off'} · compact pane ${config.isCompact ? 'on' : 'off'}`,
-    `Alerts   toasts ${config.isToastShown ? 'on' : 'off'} · warn at ${config.warnPercent}% · daily alert ${config.dailyAlert > 0 ? money(config.dailyAlert) : 'off'}`,
+    `Alerts   toasts ${config.isToastShown ? 'on' : 'off'} · warn at ${config.warnPercent}% · daily alert ${config.dailyAlert > 0 ? money(config.dailyAlert) : 'off'} · runway alert ${config.runwayAlertDays > 0 ? `${config.runwayAlertDays}d` : 'off'}`,
     `Pane     ${view.tab} tab · ${view.range} days`,
     `Speed    ${config.isSpeedShown ? 'on' : 'off'} · ${speedLine(ctx.session.state.speed)}`,
     `Context  ${config.isContextShown ? 'on' : 'off'} · ${contextLine(ctx.session.state.context, snapshot?.prices ?? null)}`,

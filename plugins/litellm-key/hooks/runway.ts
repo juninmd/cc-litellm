@@ -14,6 +14,9 @@ export type Runway =
   | { kind: 'lasts'; perDay: number; resetAt: number }
   | { kind: 'open'; at: number; perDay: number }
 
+/** A forecast close enough to the end to warn about, with the lead time the person set. */
+export type RunwayDue = { at: number; perDay: number; resetAt: number | null }
+
 export const runway = (snapshot: Snapshot, now: number): Runway | null => {
   const { key, usage } = snapshot
   const { limit, spend, resetAt } = key.budget
@@ -61,6 +64,24 @@ export const runwayRow = (found: Runway, now: number): { text: string; tone: Ton
       return { text: `out ${until(found.at, now)} at ${pace}`, tone: isUrgent(found, now) ? 'warn' : 'ok' }
   }
 }
+
+/** The forecast when the budget runs out within `alertDays` days, or null with the alert off or still far off. */
+export const runwayDue = (snapshot: Snapshot, now: number, alertDays: number): RunwayDue | null => {
+  if (!(alertDays > 0)) {
+    return null
+  }
+  const found = runway(snapshot, now)
+
+  if (found === null || found.kind === 'lasts' || found.at - now > alertDays * DAY_MS) {
+    return null
+  }
+
+  return { at: found.at, perDay: found.perDay, resetAt: found.kind === 'open' ? null : found.resetAt }
+}
+
+/** The close forecast as a phrase: what runs out, when, at what pace, and its reset when it has one. */
+export const runwayDueText = (due: RunwayDue, now: number): string =>
+  `runs out ${until(due.at, now)} at ${money(due.perDay)}/day${due.resetAt === null ? '' : ` (resets ${until(due.resetAt, now)})`}`
 
 /** The short warning for the status line: when the budget runs out before its reset, or soon when it has none. */
 export const runwayAlert = (snapshot: Snapshot, now: number): string | null => {

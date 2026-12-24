@@ -3,13 +3,14 @@ import { isoDay } from './calendar'
 import { isSpentUp } from './exceeded'
 import { money, until, usedShare } from './format'
 import { dailyOver } from './guidance'
+import { runwayDue, runwayDueText } from './runway'
 
 const DAY_MS = 86_400_000
 
 export type Alert = { id: string; message: string }
 
 /** What deserves a toast now. The id changes with the budget, its reset and its tier, so each tier is told once. */
-export const alertsOf = (snapshot: Snapshot, now: number, warnPercent: number, dailyAlert = 0): Alert[] => {
+export const alertsOf = (snapshot: Snapshot, now: number, warnPercent: number, dailyAlert = 0, runwayAlertDays = 0): Alert[] => {
   const { key } = snapshot
   const who = key.keyName ?? snapshot.keyHint
   // A cap of $0 is used up from the first cent, as the banner and the status line read it.
@@ -46,6 +47,15 @@ export const alertsOf = (snapshot: Snapshot, now: number, warnPercent: number, d
     alerts.push({
       id: `daily:${who}:${isoDay(now)}:${dailyAlert}`,
       message: `Today's spend is ${money(over)}, over your daily alert of ${money(dailyAlert)}`,
+    })
+  }
+  const due = runwayDue(snapshot, now, runwayAlertDays)
+
+  if (due !== null) {
+    // Once per budget window and lead time: a new pace inside the same window is not a new warning.
+    alerts.push({
+      id: `runway:${who}:${due.resetAt === null ? 'none' : Math.round(due.resetAt / 60_000)}:${key.budget.limit}:${runwayAlertDays}`,
+      message: `Budget ${runwayDueText(due, now)}`,
     })
   }
 

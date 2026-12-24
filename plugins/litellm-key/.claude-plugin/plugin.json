@@ -64,6 +64,14 @@
       "min": 0,
       "max": 1000000
     },
+    "runway_alert_days": {
+      "type": "number",
+      "title": "Runway alert (days)",
+      "description": "Warn once per budget window when the key is forecast to run out within this many days (a toast, /litellm check and /litellm json). 0 turns it off. Needs the usage history and a spend history to project the pace.",
+      "default": 0,
+      "min": 0,
+      "max": 365
+    },
     "show_toasts": {
       "type": "boolean",
       "title": "Warning toasts",

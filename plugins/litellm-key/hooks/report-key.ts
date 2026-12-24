@@ -3,7 +3,7 @@ import { SOON_MS, facts } from './facts'
 import { ago, money, until, usedShare } from './format'
 import { allowance, allowanceText, dailyOver } from './guidance'
 import { table } from './report-days'
-import { runwayAlert } from './runway'
+import { runwayAlert, runwayDue, runwayDueText } from './runway'
 import type { Row } from './summary'
 import { budgetText, meters, oneLine } from './summary'
 
@@ -44,7 +44,7 @@ export const paceReport = (snapshot: Snapshot, now: number): string => {
 export type CheckAlert = { tone: 'error' | 'warn'; text: string }
 
 /** What needs a look right now: a key that is not active, caps near or past, a pace that will not last. */
-export const checkAlerts = (snapshot: Snapshot, now: number, warnPercent: number, dailyAlert: number): CheckAlert[] => {
+export const checkAlerts = (snapshot: Snapshot, now: number, warnPercent: number, dailyAlert: number, runwayAlertDays = 0): CheckAlert[] => {
   const { key } = snapshot
   const found: CheckAlert[] = []
 
@@ -66,9 +66,12 @@ export const checkAlerts = (snapshot: Snapshot, now: number, warnPercent: number
       found.push({ tone: 'warn', text: `${name} is at ${pct}%: ${amounts}` })
     }
   }
-  const pace = runwayAlert(snapshot, now)
+  const due = runwayDue(snapshot, now, runwayAlertDays)
+  const pace = due === null ? runwayAlert(snapshot, now) : null
 
-  if (pace !== null) {
+  if (due !== null) {
+    found.push({ tone: 'warn', text: `Key budget: ${runwayDueText(due, now)}` })
+  } else if (pace !== null) {
     found.push({ tone: 'warn', text: `Key budget: ${pace}` })
   }
   const over = dailyOver(snapshot, now, dailyAlert)
@@ -110,6 +113,7 @@ export const checkVerdict = (
   now: number,
   warnPercent: number,
   dailyAlert: number,
+  runwayAlertDays = 0,
 ): Verdict => {
   if (failure !== null && REFUSED.includes(failure.kind)) {
     return { level: 'critical', exitCode: 2, text: `CRITICAL · ${failure.message}${failure.hint ? `\n${failure.hint}` : ''}` }
@@ -120,7 +124,7 @@ export const checkVerdict = (
 
     return { level: 'unknown', exitCode: 3, text: `UNKNOWN · ${failure?.message ?? 'nothing was read yet'}${seen}${hint}` }
   }
-  const list = checkAlerts(snapshot, now, warnPercent, dailyAlert)
+  const list = checkAlerts(snapshot, now, warnPercent, dailyAlert, runwayAlertDays)
   const level = levelOf(list)
   const { word, exitCode } = LEVELS[level]
 

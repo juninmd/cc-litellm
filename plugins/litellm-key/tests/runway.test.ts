@@ -2,7 +2,7 @@ import { describe, expect, test } from 'claude-code/testing'
 
 import type { Snapshot } from '../types'
 import { facts } from '../hooks/facts'
-import { runway, runwayAlert, runwayRow } from '../hooks/runway'
+import { runway, runwayAlert, runwayDue, runwayDueText, runwayRow } from '../hooks/runway'
 import { statusText } from '../hooks/summary'
 import { NOW, snapshotOf, withKey } from './support'
 
@@ -101,6 +101,27 @@ describe('runway', () => {
 
     expect(runwayAlert(await spending(12.5, open), NOW)).toBeNull() // out in 17 days
     expect(runwayAlert(await spending(49, open), NOW)).toBe('out in 10h 59m at this pace')
+  })
+
+  test('the configurable alert fires only for a forecast inside its lead time', async () => {
+    const urgent = await spending(45) // out in 2d 6h, before the reset
+    const open = await spending(12.5, { budget_duration: null, budget_reset_at: null }) // out in 17d
+
+    expect(runwayDue(urgent, NOW, 0)).toBeNull()
+    expect(runwayDue(urgent, NOW, 3)).toMatchObject({ perDay: 14.2 / 6.5, resetAt: Date.parse('2026-10-10T00:00:00Z') })
+    expect(runwayDue(urgent, NOW, 2)).toBeNull() // 2d 6h is over two days
+    expect(runwayDue(open, NOW, 18)).toMatchObject({ perDay: 14.2 / 6.5, resetAt: null })
+    expect(runwayDue(open, NOW, 17)).toBeNull() // 17 days and a bit is over 17
+    expect(runwayDue(await spending(12.5), NOW, 30)).toBeNull() // lasts until the reset
+    expect(runwayDue(await spending(12.5, { max_budget: null }), NOW, 30)).toBeNull()
+  })
+
+  test('the due text names the pace and, when it has one, the reset', async () => {
+    const urgent = runwayDue(await spending(45), NOW, 3)
+    const open = runwayDue(await spending(12.5, { budget_duration: null, budget_reset_at: null }), NOW, 18)
+
+    expect(urgent && runwayDueText(urgent, NOW)).toBe('runs out in 2d 6h at $2.18/day (resets in 6d 12h)')
+    expect(open && runwayDueText(open, NOW)).toBe('runs out in 17d at $2.18/day')
   })
 
   test('the pane and /litellm info get the row, with its tone', async () => {
