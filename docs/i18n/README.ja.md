@@ -34,7 +34,8 @@
 このリポジトリはプラグインマーケットプレイス(`cc-litellm`)で、プラグインは 1 つだけ含まれています: [`litellm-key`](../../plugins/litellm-key)。
 
 <p align="center">
-  <img src="../evidence/pane.png" alt="会話の横に表示した /litellm ペイン(実際の LiteLLM プロキシに接続)" width="92%">
+  <img src="../evidence/pane.png" alt="会話の横に表示した /litellm ペイン" width="92%">
+  <br><sub><code>dev/mock-litellm.py --scenario warning</code></sub>
 </p>
 
 ## 提供する機能
@@ -93,30 +94,16 @@ Claude Code がすでに LiteLLM と通信している場合、**設定は不要
 
 ペインにはタブが 4 つあります。Overview は上のダッシュボードです。**Usage** は直近 7・14・30 日を棒グラフで描き、使用額・リクエスト数・トークン数のいずれかを数え、1 日を選ぶとそのモデルを見られ、前の日々と比べてどのモデルが動いたかを示します:
 
-```text
- 1: Overview   2: Usage   3: Models  4: Details
+<p align="center">
+  <img src="../evidence/tab-usage.png" alt="/litellm: Usage" width="92%">
+</p>
 
- Spend per day (UTC)                7d   d: 14d  30d  m: chart: spend  v: CSV
-
- $11.4                                                               ██████
-                                       ▁▁▁▁▁▁    ▇▇▇▇▇▇              ██████
-                                       ██████    ██████              ██████
-                   ▇▇▇▇▇▇              ██████    ██████    ▃▃▃▃▃▃    ██████
-         ▅▅▅▅▅▅    ██████              ██████    ██████    ██████    ██████
-    $0   ██████    ██████              ██████    ██████    ██████    ██████
-           Wed       Thu       Fri       Sat       Sun       Mon       Tue
-         $3.10     $5.40       ·       $7.90     $9.20     $4.40     $11.4
-
- Spend        $41.37 · $5.91/day
- Requests     369 · $0.112 each
- Failed       4 requests (1.1%)
- Peak day     $11.37 on Tue Oct 6
- Trend        ▲ 34% vs the 7 days before (full days)
-
- By model, last 7 days · ▲▼ vs the 7 before ─────────────────────────────────
- claude-sonnet-4-5  ▄▄▄▄▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁  52%  $21.51 ▲ 34% · 189 requests
- claude-opus-4-1    ▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  28%  $11.58 ▲ 34% · 99 requests
-```
+<table>
+  <tr>
+    <td width="50%"><img src="../evidence/tab-models.png" alt="/litellm: Models"></td>
+    <td width="50%"><img src="../evidence/tab-details.png" alt="/litellm: Details"></td>
+  </tr>
+</table>
 
 **Models** は、キーが呼び出せるモデルを、その期間に各モデルが使った額とともに一覧にします(使用額または名前で並べ替え、長い一覧はフィルターに入力して絞り込めます)。**Details** は、プロキシがキーについて返した内容、LiteLLM のバージョンとデータベースの状態、`/key/info` にかかった時間をまとめます。選んだ期間・並べ替え・グラフは次回のために記憶され、`/litellm` は最後に開いていたタブでペインを開きます。
 
@@ -350,6 +337,7 @@ URL がパススルーのルート(`/anthropic`、`/bedrock`、`/v1` など)で�
 | `refresh_seconds` | 60 | 読み取り間隔(15〜3600)。各ターンの後にも、最短 20 秒の間隔で読み取る。 |
 | `warn_percent` | 80 | 最初の予算警告(95% と 100% でも警告する)。 |
 | `daily_alert` | 0(無効) | その日のキーの使用額がこのドル額に達したら警告する。トーストは 1 日 1 回、ステータスラインとペインにも表示。有効にすると、使用履歴を 3 分ごとに読み込む。 |
+| `runway_alert_days` | 0(無効) | キーの予算がこの日数以内に尽きる見込みになったら、予算期間ごとに 1 回警告する。トースト、`/litellm check`、`/litellm json` に表示。`0` で無効。 |
 | `show_toasts` | `yes` | 予算、日次アラート、期限が近いキー、応答しないプロキシを知らせるトースト。オフにすると、警告はステータスラインとペインだけに表示される。 |
 | `show_status_line` | `yes` | プロンプトの下の行。 |
 | `show_speed` | `yes` | モデルの応答速度をステータス行の先頭に表示する(`⚡ 42 tok/s · …`)。**応答が届く間はリアルタイム**で、届いたテキスト(4文字≒1トークン)を最初の断片からの経過時間で割り、ステップ終了時は実際の出力トークン数で確定する。測るものがない間は何も表示せず、2分より古い速度は消える。`/litellm debug` にはセッション平均も出る。 |

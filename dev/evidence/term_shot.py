@@ -1,8 +1,14 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pywinpty>=3", "pyte>=0.8.2", "pillow>=10.1", "fonttools>=4.40"]
+# dependencies = [
+#   "pywinpty>=3; sys_platform == 'win32'",
+#   "ptyprocess>=0.7; sys_platform != 'win32'",
+#   "pyte>=0.8.2",
+#   "pillow>=10.1",
+#   "fonttools>=4.40",
+# ]
 # ///
-"""Screenshot a terminal TUI on Windows: drive it in a ConPTY, render the screen to PNG + TXT.
+"""Screenshot a terminal TUI: drive it in a pseudo-terminal, render the screen to PNG + TXT.
 
     uv run dev/evidence/term_shot.py --script steps/example.json --out shots -- claude --plugin-dir ./plugins/x
     uv run dev/evidence/term_shot.py --selftest --out shots

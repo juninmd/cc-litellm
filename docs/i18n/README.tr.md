@@ -34,7 +34,8 @@ Modellerine bir **[LiteLLM](https://docs.litellm.ai) proxy'si** üzerinden eriş
 Bu depo, tek eklentili bir eklenti marketplace'idir (`cc-litellm`): [`litellm-key`](../../plugins/litellm-key).
 
 <p align="center">
-  <img src="../evidence/pane.png" alt="Konuşmanın yanındaki /litellm paneli, gerçek bir LiteLLM proxy'sine karşı" width="92%">
+  <img src="../evidence/pane.png" alt="Konuşmanın yanındaki /litellm paneli" width="92%">
+  <br><sub><code>dev/mock-litellm.py --scenario warning</code></sub>
 </p>
 
 ## Neler sunuyor
@@ -93,30 +94,16 @@ Claude Code zaten LiteLLM ile konuşuyorsa **yapılandıracak bir şey yok**: ek
 
 Panelin dört sekmesi var. Overview yukarıdaki gösterge tablosudur; **Usage** son 7, 14 veya 30 günü çubuklarla çizer, harcamayı, istekleri veya token'ları sayar, modellerini görmek için bir gün seçmenize izin verir ve önceki günlere göre hangi modelin değiştiğini söyler:
 
-```text
- 1: Overview   2: Usage   3: Models  4: Details
+<p align="center">
+  <img src="../evidence/tab-usage.png" alt="/litellm: Usage" width="92%">
+</p>
 
- Spend per day (UTC)                7d   d: 14d  30d  m: chart: spend  v: CSV
-
- $11.4                                                               ██████
-                                       ▁▁▁▁▁▁    ▇▇▇▇▇▇              ██████
-                                       ██████    ██████              ██████
-                   ▇▇▇▇▇▇              ██████    ██████    ▃▃▃▃▃▃    ██████
-         ▅▅▅▅▅▅    ██████              ██████    ██████    ██████    ██████
-    $0   ██████    ██████              ██████    ██████    ██████    ██████
-           Wed       Thu       Fri       Sat       Sun       Mon       Tue
-         $3.10     $5.40       ·       $7.90     $9.20     $4.40     $11.4
-
- Spend        $41.37 · $5.91/day
- Requests     369 · $0.112 each
- Failed       4 requests (1.1%)
- Peak day     $11.37 on Tue Oct 6
- Trend        ▲ 34% vs the 7 days before (full days)
-
- By model, last 7 days · ▲▼ vs the 7 before ─────────────────────────────────
- claude-sonnet-4-5  ▄▄▄▄▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁  52%  $21.51 ▲ 34% · 189 requests
- claude-opus-4-1    ▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  28%  $11.58 ▲ 34% · 99 requests
-```
+<table>
+  <tr>
+    <td width="50%"><img src="../evidence/tab-models.png" alt="/litellm: Models"></td>
+    <td width="50%"><img src="../evidence/tab-details.png" alt="/litellm: Details"></td>
+  </tr>
+</table>
 
 **Models** anahtarın çağırabildiklerini, aralık boyunca her modelin harcadığıyla birlikte listeler (harcamaya veya ada göre sıralayın, uzun bir listeyi daraltmak için filtreye yazın); **Details** proxy'nin anahtar hakkında söylediklerini, LiteLLM sürümünü ve veritabanı durumunu, ayrıca `/key/info`'nun ne kadar sürdüğünü bir araya getirir. Seçtiğiniz aralık, sıralama ve grafik bir sonraki sefer için hatırlanır ve `/litellm` paneli bıraktığınız sekmede açar.
 
@@ -350,6 +337,7 @@ Tüm seçenekler isteğe bağlıdır (Claude Code kurulumda bunların "ayarlanma
 | `refresh_seconds` | 60 | Okuma aralığı (15 ila 3600). Her turdan sonra da okur, en fazla 20 sn'de bir. |
 | `warn_percent` | 80 | İlk bütçe uyarısı (%95 ve %100'de de uyarır). |
 | `daily_alert` | 0 (kapalı) | Anahtarın bugünkü harcaması bu dolar tutarına ulaştığında uyarır: günde bir toast, durum satırı ve panel. Açıkken kullanım geçmişi 3 dakikada bir okunur. |
+| `runway_alert_days` | 0 (kapalı) | Anahtarın bütçesinin bu kadar gün içinde biteceği öngörüldüğünde her bütçe döneminde bir kez uyarır: toast, `/litellm check` ve `/litellm json`. `0` kapatır. |
 | `show_toasts` | evet | Bütçe, günlük uyarı, süresi dolmak üzere olan anahtar ve çalışmayan proxy hakkında uyaran toast'lar. Kapalıyken uyarılar durum satırında ve panelde kalır. |
 | `show_status_line` | evet | Prompt'un altındaki satır. |
 | `show_speed` | `yes` | Modelin yanıt hızını durum satırının başında gösterir (`⚡ 42 tok/s · …`), **yanıt gelirken canlı olarak**: gelen metin (4 karakter ≈ 1 token) ilk parçadan beri geçen süreye bölünür; adım bitince gerçek çıktı token sayısı geçerli olur. Ölçülecek bir şey olana kadar hiçbir şey görünmez ve 2 dakikadan eski bir hız kaldırılır. `/litellm debug` oturum ortalamasını da gösterir. |

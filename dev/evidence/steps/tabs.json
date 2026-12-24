@@ -1,0 +1,25 @@
+[
+  {"wait_for": "% of budget", "timeout": 60},
+  {"wait": 14},
+  {"shot": "statusline", "title": "Claude Code with the litellm-key status line"},
+
+  {"send": "/litellm tab overview\r"},
+  {"wait_for": "BUDGETS", "timeout": 20},
+  {"wait": 14},
+  {"shot": "pane", "title": "/litellm"},
+
+  {"send": "/litellm tab usage\r"},
+  {"wait_for": "Spend per day", "timeout": 20},
+  {"wait": 2},
+  {"shot": "tab-usage", "title": "/litellm: Usage"},
+
+  {"send": "/litellm tab models\r"},
+  {"wait": 3},
+  {"shot": "tab-models", "title": "/litellm: Models"},
+
+  {"send": "/litellm tab details\r"},
+  {"wait": 3},
+  {"shot": "tab-details", "title": "/litellm: Details"},
+
+  {"send": "/exit\r"}
+]
