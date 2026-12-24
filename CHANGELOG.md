@@ -2,6 +2,13 @@
 
 <!-- Written by release-please from Conventional Commits (see RELEASING.md). Edit the release PR, not this file. -->
 
+## [0.16.0](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.15.1...litellm-key--v0.16.0) (2026-12-24)
+
+
+### Added
+
+* **litellm-key:** add configurable runway lead-time alert ([#61](https://github.com/juninmd/cc-litellm/issues/61)) ([c6d02f7](https://github.com/juninmd/cc-litellm/commit/c6d02f788181388e0ee3836f402226d2d0052075))
+
 ## [0.15.1](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.15.0...litellm-key--v0.15.1) (2026-12-22)
 
 
