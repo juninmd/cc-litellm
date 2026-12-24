@@ -208,6 +208,7 @@ describe('/litellm key new', () => {
       'new ci-bot --budget abc --yes',
       'new ci-bot --every 30d --yes',
       'new ci-bot --budget 10 --every 30x --yes',
+      'new ci-bot --budget 10 --every 1M --yes',
       'new ci-bot --budget 10 --soft 10 --yes',
       'new ci-bot --rpm 0 --yes',
       'new ci-bot --expires soon --yes',

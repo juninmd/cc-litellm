@@ -100,9 +100,21 @@ export const parseMoney = (value: unknown, label: string): Outcome<number> => {
   return { ok: true, value: amount }
 }
 
+/** `1M` is how many tools write a month, and lowercased it would be a minute: the person says which. Null for the rest. */
+export const minuteOrMonth = (value: unknown, label: string): string | null => {
+  const count = typeof value === 'string' ? /^([1-9]\d{0,5})M$/.exec(value.trim())?.[1] : undefined
+
+  return count === undefined ? null : `${label} ${count}M could be months or minutes: write ${count}mo for months, ${count}m for minutes.`
+}
+
 /** A LiteLLM duration: a count and one unit (s, m, h, d, w, mo). */
 export const parseDuration = (value: unknown, label: string): Outcome<string> => {
   const text = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  const unclear = minuteOrMonth(value, label)
+
+  if (unclear !== null) {
+    return { ok: false, message: unclear }
+  }
 
   return /^[1-9]\d{0,5}(mo|s|m|h|d|w)$/.test(text)
     ? { ok: true, value: text }

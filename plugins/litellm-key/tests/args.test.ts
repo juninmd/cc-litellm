@@ -76,6 +76,14 @@ describe('parseDuration and parseCount', () => {
     }
   })
 
+  test('an uppercase M is a month to some and a minute lowercased: it is asked, never guessed', () => {
+    expect(parseDuration('1M', '--every')).toEqual({ ok: false, message: '--every 1M could be months or minutes: write 1mo for months, 1m for minutes.' })
+    expect(parseDuration('1m', 'x')).toEqual({ ok: true, value: '1m' })
+    for (const month of ['1mo', '1MO', '1Mo']) {
+      expect(parseDuration(month, 'x')).toEqual({ ok: true, value: '1mo' })
+    }
+  })
+
   test('counts are whole numbers above zero', () => {
     expect(parseCount('60', 'x')).toEqual({ ok: true, value: 60 })
     for (const bad of ['0', '-1', '1.5', 'a', '', '1e3']) {

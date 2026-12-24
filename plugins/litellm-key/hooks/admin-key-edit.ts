@@ -4,6 +4,7 @@ import type { Deps, Result } from './admin-flow'
 import { confirmed, done } from './admin-flow'
 import { parseModelList, unknownFlags } from './admin-plan'
 import type { Outcome, Parsed } from './args'
+import { minuteOrMonth } from './args'
 import { compact, money, percent, until } from './format'
 import { date, isObject, num, str, strings } from './json'
 
@@ -79,7 +80,11 @@ export const parseKeyEdit = (parsed: Parsed): Outcome<{ ref: string; edit: KeyEd
   }
   if (flags.expires !== undefined) {
     const text = typeof flags.expires === 'string' ? flags.expires.trim().toLowerCase() : ''
+    const unclear = minuteOrMonth(flags.expires, '--expires')
 
+    if (unclear !== null) {
+      return fail(unclear)
+    }
     if (!DURATION.test(text)) {
       return fail('--expires must be a count and a unit (s, m, h, d, w, mo) such as 30d, or never.')
     }
