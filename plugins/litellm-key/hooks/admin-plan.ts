@@ -1,4 +1,4 @@
-import type { Budgeted, Fallbacks, Json, KeyRow } from './admin'
+import type { Budgeted, Chain, Fallbacks, Json, KeyRow } from './admin'
 import type { Outcome, Parsed } from './args'
 import { parseCount, parseDuration, parseMoney } from './args'
 import { compact, money, plural, truncate, until, usedShare } from './format'
@@ -216,28 +216,40 @@ export const keysText = (rows: readonly KeyRow[], total: number, scope: string, 
   ].join('\n')
 }
 
-/** `filter` keeps the chains whose model name contains it (case-insensitive), so `auto` finds cloud/auto and cloud/auto-long. */
+/** The router's catch-all entry: it answers for every model that has no chain of its own. */
+const CATCH_ALL = '*'
+
+/**
+ * `filter` keeps the chains whose model name contains it (case-insensitive), so `auto` finds cloud/auto and
+ * cloud/auto-long. The catch-all stays with them, unless the filter is exactly a model with its own chain: the
+ * router then never reads it.
+ */
 export const fallbacksText = (all: Fallbacks, filter = ''): string => {
   const needle = filter.trim().toLowerCase()
-  const keep = (list: Fallbacks['general']): Fallbacks['general'] => (needle === '' ? list : list.filter(chain => chain.from.toLowerCase().includes(needle)))
-  const data = { ...all, general: keep(all.general), contextWindow: keep(all.contextWindow) }
-  const width = Math.max(0, ...data.general.map(chain => chain.from.length), ...data.contextWindow.map(chain => chain.from.length))
-  const rows = (title: string, list: Fallbacks['general']): string[] =>
-    list.length === 0 ? [] : [title, ...list.map(chain => `  ${chain.from.padEnd(width)}  → ${chain.to.join(' → ')}`)]
-  const policy = [
-    data.strategy,
-    data.allowedFails === null ? null : `${data.allowedFails} fails before cooldown`,
-    data.cooldownSeconds === null ? null : `${data.cooldownSeconds}s cooldown`,
-    data.retries === null ? null : `${data.retries} ${data.retries === 1 ? 'retry' : 'retries'}`,
-  ].filter(Boolean)
-
-  if (data.general.length === 0 && data.contextWindow.length === 0) {
-    return `${needle === '' ? 'No fallbacks are configured on the router.' : `No fallback chain for a model matching "${truncate(filter.trim(), 40)}".`}${policy.length ? `\nRouter: ${policy.join(' · ')}` : ''}`
+  const keep = (list: Chain[]): Chain[] => {
+    const hasOwn = list.some(chain => chain.from !== CATCH_ALL && chain.from.toLowerCase() === needle)
+    const kept = list.filter(chain => (chain.from === CATCH_ALL ? !hasOwn : chain.from.toLowerCase().includes(needle)))
+    // Last, as the router tries it: only when nothing before it matched.
+    return [...kept.filter(chain => chain.from !== CATCH_ALL), ...kept.filter(chain => chain.from === CATCH_ALL)]
   }
+  const label = (chain: Chain): string => (chain.from === CATCH_ALL ? 'any other model' : chain.from)
+  const sections = [
+    { title: 'Fallbacks (tried in order when a model fails)', list: keep(all.general) },
+    { title: 'Context window fallbacks (when the prompt is too long)', list: keep(all.contextWindow) },
+    { title: 'Content policy fallbacks (when the provider refuses the content)', list: keep(all.contentPolicy) },
+  ].filter(section => section.list.length > 0)
+  const width = Math.max(0, ...sections.flatMap(section => section.list.map(chain => label(chain).length)))
+  const policy = [
+    all.strategy,
+    all.allowedFails === null ? null : `${all.allowedFails} fails before cooldown`,
+    all.cooldownSeconds === null ? null : `${all.cooldownSeconds}s cooldown`,
+    all.retries === null ? null : `${all.retries} ${all.retries === 1 ? 'retry' : 'retries'}`,
+  ].filter(Boolean)
+  const none = needle === '' ? 'No fallbacks are configured on the router.' : `No fallback chain for a model matching "${truncate(filter.trim(), 40)}".`
 
   return [
-    ...rows('Fallbacks (tried in order when a model fails)', data.general),
-    ...rows('Context window fallbacks (when the prompt is too long)', data.contextWindow),
+    ...(sections.length === 0 ? [none] : []),
+    ...sections.flatMap(({ title, list }) => [title, ...list.map(chain => `  ${label(chain).padEnd(width)}  → ${chain.to.join(' → ')}`)]),
     ...(policy.length === 0 ? [] : [`Router: ${policy.join(' · ')}`]),
   ].join('\n')
 }
