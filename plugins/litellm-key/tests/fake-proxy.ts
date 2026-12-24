@@ -145,9 +145,13 @@ export const fakeProxy = (options: { admin?: string; rows?: Row[]; users?: Row[]
       return reply(200, { data: [{ model_name: 'cloud/auto' }, { model_name: 'cloud/auto-long' }, { model_name: 'cheap' }] })
     }
     if (route === '/v2/team/list') {
-      const alias = query.get('team_alias')
+      // Like the real one (v1.114.2): a part of the alias in any case, the newest team first, ten to a page.
+      const alias = (query.get('team_alias') ?? '').toLowerCase()
+      const page = Number(query.get('page') ?? 1)
+      const size = Number(query.get('page_size') ?? 10)
+      const found = [...teams.values()].filter(team => String(team.team_alias).toLowerCase().includes(alias)).reverse()
 
-      return reply(200, { teams: [...teams.values()].filter(team => team.team_alias === alias), total: 1, page: 1 })
+      return reply(200, { teams: found.slice((page - 1) * size, page * size), total: found.length, page, page_size: size, total_pages: Math.ceil(found.length / size) })
     }
     if (route === '/team/update' && body) {
       Object.assign(teams.get(String(body.team_id)) ?? {}, { max_budget: body.max_budget })
