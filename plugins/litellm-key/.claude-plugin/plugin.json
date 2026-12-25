@@ -1,6 +1,6 @@
 {
   "name": "litellm-key",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "description": "See your LiteLLM virtual key inside Claude Code: budget, spend, limits, expiry, models and recent usage. Admins can also create and edit keys, grant extra budget and read router fallbacks.",
   "author": {
     "name": "juninmd"
@@ -63,6 +63,14 @@
       "default": 0,
       "min": 0,
       "max": 1000000
+    },
+    "runway_alert_days": {
+      "type": "number",
+      "title": "Runway alert (days)",
+      "description": "Warn once per budget window when the key is forecast to run out within this many days (a toast, /litellm check and /litellm json). 0 turns it off. Needs the usage history and a spend history to project the pace.",
+      "default": 0,
+      "min": 0,
+      "max": 365
     },
     "show_toasts": {
       "type": "boolean",

@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Version 0.15.1" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
+  <img alt="Version 0.16.0" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -32,7 +32,8 @@ A [Claude Code](https://code.claude.com) plugin for people who reach their model
 This repository is a plugin marketplace (`cc-litellm`) with one plugin: [`litellm-key`](plugins/litellm-key).
 
 <p align="center">
-  <img src="docs/evidence/pane.png" alt="The /litellm pane beside the conversation, against a real LiteLLM proxy" width="92%">
+  <img src="docs/evidence/pane.png" alt="The /litellm pane beside the conversation" width="92%">
+  <br><sub><code>dev/mock-litellm.py --scenario warning</code></sub>
 </p>
 
 ## What you get
@@ -89,30 +90,16 @@ If Claude Code already talks to LiteLLM, **there is nothing to configure**: the 
 
 The pane has four tabs (plus **Ping**, and **Admin** for a proxy admin: see below). Overview is the dashboard above; **Usage** draws the last 7, 14 or 30 days as bars, counting spend, requests or tokens, lets you pick a day for its models, and says which model moved against the days before:
 
-```text
- 1: Overview   2: Usage   3: Models  4: Details
+<p align="center">
+  <img src="docs/evidence/tab-usage.png" alt="/litellm: Usage" width="92%">
+</p>
 
- Spend per day (UTC)                7d   d: 14d  30d  m: chart: spend  v: CSV
-
- $11.4                                                               ██████
-                                       ▁▁▁▁▁▁    ▇▇▇▇▇▇              ██████
-                                       ██████    ██████              ██████
-                   ▇▇▇▇▇▇              ██████    ██████    ▃▃▃▃▃▃    ██████
-         ▅▅▅▅▅▅    ██████              ██████    ██████    ██████    ██████
-    $0   ██████    ██████              ██████    ██████    ██████    ██████
-           Wed       Thu       Fri       Sat       Sun       Mon       Tue
-         $3.10     $5.40       ·       $7.90     $9.20     $4.40     $11.4
-
- Spend        $41.37 · $5.91/day
- Requests     369 · $0.112 each
- Failed       4 requests (1.1%)
- Peak day     $11.37 on Tue Oct 6
- Trend        ▲ 34% vs the 7 days before (full days)
-
- By model, last 7 days · ▲▼ vs the 7 before ─────────────────────────────────
- claude-sonnet-4-5  ▄▄▄▄▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁  52%  $21.51 ▲ 34% · 189 requests
- claude-opus-4-1    ▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  28%  $11.58 ▲ 34% · 99 requests
-```
+<table>
+  <tr>
+    <td width="50%"><img src="docs/evidence/tab-models.png" alt="/litellm: Models"></td>
+    <td width="50%"><img src="docs/evidence/tab-details.png" alt="/litellm: Details"></td>
+  </tr>
+</table>
 
 **Models** lists what the key may call with what each spent over the range (sort by spend or name, and type in the filter to narrow a long list); **Details** groups what the proxy said of the key (with an **Access** group for its rotation schedule, allowed routes, MCP servers, vector stores, tags and guardrails), its LiteLLM version and database state, and how long `/key/info` took. The range, sort and chart you pick are kept for next time, and `/litellm` opens the pane on the tab you left it.
 
@@ -243,7 +230,7 @@ A mistyped command gets a guess (`Did you mean "usage"?`). A command that cannot
 
 The pane adapts to the space: beside the conversation (full screen, from 110 columns) each meter takes two lines; above the prompt, from 122 columns, the meters become a table; in narrower terminals it keeps two lines per meter, or turns **compact** if you enable `compact_pane`. Beside the conversation the pane gets titled sections (`BUDGETS`, `KEY`, `LAST 7 DAYS`, `TOP MODELS`) and a letter under each day of the week; `TOP MODELS` ranks the five models that spent most, each with its share of the week as a bar. A long name is cut in the middle, so `claude-sonnet-4-5` and `claude-sonnet-4-6` stay apart. Color is never the only signal: `▲` marks a budget that is close to its cap, `✖` one that is spent up, and a day with no spend is a `·`, never a short bar.
 
-**Runway.** The `Runway` row (in the pane and in `/litellm info`) sets the pace of the last 7 days (fewer for a key younger than that, never fewer than one) against the cap: `lasts until the reset at $2.18/day`, or `out in 2d 6h at $2.18/day · resets in 6d 12h` when the budget would run out first. The status line adds `out in 2d 6h at this pace` only when that is coming: before the reset, or within 3 days for a key with no reset. A key with no cap, one already spent up, and one whose reset is due get no forecast.
+**Runway.** The `Runway` row (in the pane and in `/litellm info`) sets the pace of the last 7 days (fewer for a key younger than that, never fewer than one) against the cap: `lasts until the reset at $2.18/day`, or `out in 2d 6h at $2.18/day · resets in 6d 12h` when the budget would run out first. The status line adds `out in 2d 6h at this pace` only when that is coming: before the reset, or within 3 days for a key with no reset. A key with no cap, one already spent up, and one whose reset is due get no forecast. With `runway_alert_days` set, the forecast also becomes a toast (once per budget window, and again for another lead time) and a warning in `/litellm check` and `/litellm json` whenever the projected end is within that many days.
 
 **Plan.** When the runway runs out before the reset, a `Plan` row (in the pane and in `/litellm pace`) says which model would have made the week last: the week's input and output tokens, model by model, repriced at each model the key may call (from `/model_group/info`), and scaled by what the week really cost against what the list prices say, so caching and discounts carry over. It names the dearest model that lasts (`claude-haiku-4-5 for the rest lasts until the reset (~$0.86/day)`), or, when none does, the cheapest and when it runs out. It needs a price for every model the week used, and the proxy's split of tokens per model; without them there is no plan rather than a wrong one.
 
@@ -360,7 +347,8 @@ All options are optional (Claude Code says at install that they are "not set"; t
 | `refresh_seconds` | 60 | Read interval (15 to 3600). Also reads after each turn, at most every 20 s. |
 | `warn_percent` | 80 | First budget warning (it also warns at 95% and 100%). |
 | `daily_alert` | 0 (off) | Warn once today's spend on the key reaches this many dollars: a toast once a day, the status line and the pane. With it on, the usage history is read every 3 minutes. |
-| `show_toasts` | yes | The toasts that warn about the budget, the daily alert, an expiring key and a failing proxy. Off keeps the warnings to the status line and the pane. |
+| `runway_alert_days` | 0 (off) | Warn once per budget window when the key is forecast to run out within this many days: a toast, `/litellm check` and `/litellm json`. `0` turns it off. |
+| `show_toasts` | yes | The toasts that warn about the budget, the daily alert, the runway alert, an expiring key and a failing proxy. Off keeps the warnings to the status line and the pane. |
 | `show_status_line` | yes | The line under the prompt. |
 | `show_speed` | yes | Put how fast the model answers at the start of the status line (`⚡ 42 tok/s · 86% of budget …`), **live while the answer streams**. The plugin sits in the stream of each model step and times it from its first piece: the text that came (four characters count as a token) over the time since, redrawn about twice a second. When the step ends it settles on the real output-token count the model reports, minus the first piece, over the time it streamed. A step too short to time (under 0.3 s) is left out, and when no step of a turn could be timed, the turn's own tokens over its duration stand in. Nothing shows until there is something to measure, and a speed older than 2 minutes is dropped rather than shown stale. Beside it, `⏱ 820 ms ▂▅▃` is how long each step took to send its first piece, charted over the last 12 steps: it tells you whether the model is answering and how soon. While a step is out and nothing has come back, the status line counts the wait live (`⏳ 3s`, and `⚠ no reply 45s` after 30 s). `/litellm debug` also shows the session average. |
 | `show_context` | yes | Show how full the model's context window is in the status line (`🧠 84k/200k 42%`). It is what the last model step read (input, cached input) plus what it wrote, over the model's window from the proxy's model prices (`max_input_tokens`, matched by the model name the step reports, with or without its provider). When the proxy does not give a window for that model, only the tokens in use show (`🧠 84k`). It updates when each step ends and stays until the next one. Needs the status line. `/litellm debug` also shows it. |

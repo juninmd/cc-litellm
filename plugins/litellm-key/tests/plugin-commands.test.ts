@@ -2,7 +2,8 @@ import { describe, expect, test } from 'claude-code/testing'
 
 import { boot, run as runCommand, start } from './boot'
 import { activity } from './activity-fixtures'
-import { HASH, KEY, keyBody, reply, standardRoutes } from './support'
+import { checkAlerts } from '../hooks/report-key'
+import { NOW, HASH, KEY, keyBody, reply, snapshotOf, standardRoutes, withKey } from './support'
 
 type Engine = Parameters<typeof start>[0]
 
@@ -188,6 +189,16 @@ describe('/litellm check', () => {
 
     expect(result.exitCode).toBe(1)
     expect(result.text).toContain("Today's spend is $8.70, over your daily alert of $5.00")
+  })
+
+  test('takes the runway lead time for an open budget, where the fixed three-day warning would stay quiet', async () => {
+    const open = await snapshotOf(withKey({ spend: 12.5, budget_duration: null, budget_reset_at: null }))
+
+    expect(checkAlerts(open, NOW, 80, 0, 20)).toEqual([
+      { tone: 'warn', text: 'Key budget: runs out in 17d at $2.18/day' },
+    ])
+    expect(checkAlerts(open, NOW, 80, 0, 10)).toEqual([])
+    expect(checkAlerts(open, NOW, 80, 0)).toEqual([])
   })
 
   test('wants a threshold from 1 to 99, and says so with the exit code 3', async ($, on) => {

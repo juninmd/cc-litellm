@@ -22,6 +22,8 @@ export const configOf = (options: PluginOptions) => ({
   warnPercent: Math.round(bounded(options.warn_percent, 80, 1, 99)),
   // Dollars a day, to the cent; zero is off.
   dailyAlert: Math.round(bounded(options.daily_alert, 0, 0, 1_000_000) * 100) / 100,
+  // Days before the projected end to warn; zero is off.
+  runwayAlertDays: Math.round(bounded(options.runway_alert_days, 0, 0, 365)),
   isToastShown: options.show_toasts !== false,
   isStatusShown: options.show_status_line !== false,
   isSpeedShown: options.show_speed !== false,

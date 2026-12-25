@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="版本 0.15.1" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
+  <img alt="版本 0.16.0" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -34,7 +34,8 @@
 本仓库是一个插件市场（`cc-litellm`），目前只有一个插件：[`litellm-key`](../../plugins/litellm-key)。
 
 <p align="center">
-  <img src="../evidence/pane.png" alt="/litellm 面板显示在对话旁边，连接的是真实的 LiteLLM 代理" width="92%">
+  <img src="../evidence/pane.png" alt="/litellm 面板显示在对话旁边" width="92%">
+  <br><sub><code>dev/mock-litellm.py --scenario warning</code></sub>
 </p>
 
 ## 功能一览
@@ -92,30 +93,16 @@
 
 面板有四个标签页。Overview 是上面的仪表盘；**Usage** 把最近 7、14 或 30 天画成柱状图，可统计花费、请求数或 token 数，让你选一天查看它的模型，并指出哪个模型相比之前几天有变化：
 
-```text
- 1: Overview   2: Usage   3: Models  4: Details
+<p align="center">
+  <img src="../evidence/tab-usage.png" alt="/litellm: Usage" width="92%">
+</p>
 
- Spend per day (UTC)                7d   d: 14d  30d  m: chart: spend  v: CSV
-
- $11.4                                                               ██████
-                                       ▁▁▁▁▁▁    ▇▇▇▇▇▇              ██████
-                                       ██████    ██████              ██████
-                   ▇▇▇▇▇▇              ██████    ██████    ▃▃▃▃▃▃    ██████
-         ▅▅▅▅▅▅    ██████              ██████    ██████    ██████    ██████
-    $0   ██████    ██████              ██████    ██████    ██████    ██████
-           Wed       Thu       Fri       Sat       Sun       Mon       Tue
-         $3.10     $5.40       ·       $7.90     $9.20     $4.40     $11.4
-
- Spend        $41.37 · $5.91/day
- Requests     369 · $0.112 each
- Failed       4 requests (1.1%)
- Peak day     $11.37 on Tue Oct 6
- Trend        ▲ 34% vs the 7 days before (full days)
-
- By model, last 7 days · ▲▼ vs the 7 before ─────────────────────────────────
- claude-sonnet-4-5  ▄▄▄▄▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁  52%  $21.51 ▲ 34% · 189 requests
- claude-opus-4-1    ▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  28%  $11.58 ▲ 34% · 99 requests
-```
+<table>
+  <tr>
+    <td width="50%"><img src="../evidence/tab-models.png" alt="/litellm: Models"></td>
+    <td width="50%"><img src="../evidence/tab-details.png" alt="/litellm: Details"></td>
+  </tr>
+</table>
 
 **Models** 列出该密钥可以调用的模型，以及每个模型在所选时间段内的花费（可按花费或名称排序，在筛选框中输入内容可缩小长列表）；**Details** 汇总代理对该密钥的说明、LiteLLM 的版本和数据库状态，以及 `/key/info` 耗时多久。你选的时间段、排序和图表会记住，留到下次使用，`/litellm` 会在你上次离开的标签页打开面板。
 
@@ -347,6 +334,7 @@ claude -p "/litellm csv 30" > usage.csv
 | `refresh_seconds` | 60 | 读取间隔（15 到 3600）。每轮对话结束后也会读取，最多每 20 秒一次。 |
 | `warn_percent` | 80 | 首次预算预警（用到 95% 和 100% 时也会预警）。 |
 | `daily_alert` | 0（关闭） | 当密钥今天的花费达到这个美元数时发出提醒：每天一条 toast，同时显示在状态栏和面板中。开启后，用量历史每 3 分钟读取一次。 |
+| `runway_alert_days` | 0（关闭） | 当预计密钥的预算将在这么多天内用完时，每个预算周期提醒一次：toast、`/litellm check` 和 `/litellm json`。`0` 表示关闭。 |
 | `show_toasts` | `yes` | 就预算、每日提醒、即将过期的密钥和出故障的代理发出提醒的 toast。关闭后，提醒只保留在状态栏和面板中。 |
 | `show_status_line` | `yes` | 输入框下方的那一行状态栏。 |
 | `show_speed` | `yes` | 在状态行开头显示模型的响应速度(`⚡ 42 tok/s · …`),**回答流式返回时实时更新**:已到达的文本(4 个字符≈1 个 token)除以自第一个片段起的时间,步骤结束时改用真实的输出 token 数。没有可测量的内容时不显示,超过 2 分钟的速度会被移除。`/litellm debug` 还会显示本次会话的平均值。 |

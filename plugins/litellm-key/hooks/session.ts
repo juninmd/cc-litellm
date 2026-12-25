@@ -81,7 +81,7 @@ export const createSession = () => {
   }
 
   const notify = async (ports: Ports, snapshot: Snapshot, now: number): Promise<void> => {
-    const alerts = alertsOf(snapshot, now, state.config.warnPercent, state.config.dailyAlert)
+    const alerts = alertsOf(snapshot, now, state.config.warnPercent, state.config.dailyAlert, state.config.runwayAlertDays)
 
     // Off keeps the warnings to the status line and the pane; what was never told is told when the toasts come back.
     if (alerts.length === 0 || !state.config.isToastShown) {
