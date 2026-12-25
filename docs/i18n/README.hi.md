@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="संस्करण 0.15.1" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
+  <img alt="संस्करण 0.16.0" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -34,7 +34,8 @@
 यह repository एक plugin marketplace (`cc-litellm`) है, जिसमें एक ही plugin है: [`litellm-key`](../../plugins/litellm-key)।
 
 <p align="center">
-  <img src="../evidence/pane.png" alt="असली LiteLLM proxy के साथ, conversation के बगल में /litellm pane" width="92%">
+  <img src="../evidence/pane.png" alt="conversation के बगल में /litellm pane" width="92%">
+  <br><sub><code>dev/mock-litellm.py --scenario warning</code></sub>
 </p>
 
 ## आपको क्या मिलता है
@@ -93,30 +94,16 @@ Install किए बिना clone से आज़माएँ: `claude --plu
 
 Pane में चार tabs हैं। Overview ऊपर वाला dashboard है; **Usage** पिछले 7, 14 या 30 दिनों को bars में खींचता है, spend, requests या tokens गिनता है, किसी दिन के models देखने के लिए आपको वह दिन चुनने देता है, और बताता है कि पिछले दिनों के मुक़ाबले कौन-सा model बदला:
 
-```text
- 1: Overview   2: Usage   3: Models  4: Details
+<p align="center">
+  <img src="../evidence/tab-usage.png" alt="/litellm: Usage" width="92%">
+</p>
 
- Spend per day (UTC)                7d   d: 14d  30d  m: chart: spend  v: CSV
-
- $11.4                                                               ██████
-                                       ▁▁▁▁▁▁    ▇▇▇▇▇▇              ██████
-                                       ██████    ██████              ██████
-                   ▇▇▇▇▇▇              ██████    ██████    ▃▃▃▃▃▃    ██████
-         ▅▅▅▅▅▅    ██████              ██████    ██████    ██████    ██████
-    $0   ██████    ██████              ██████    ██████    ██████    ██████
-           Wed       Thu       Fri       Sat       Sun       Mon       Tue
-         $3.10     $5.40       ·       $7.90     $9.20     $4.40     $11.4
-
- Spend        $41.37 · $5.91/day
- Requests     369 · $0.112 each
- Failed       4 requests (1.1%)
- Peak day     $11.37 on Tue Oct 6
- Trend        ▲ 34% vs the 7 days before (full days)
-
- By model, last 7 days · ▲▼ vs the 7 before ─────────────────────────────────
- claude-sonnet-4-5  ▄▄▄▄▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁  52%  $21.51 ▲ 34% · 189 requests
- claude-opus-4-1    ▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  28%  $11.58 ▲ 34% · 99 requests
-```
+<table>
+  <tr>
+    <td width="50%"><img src="../evidence/tab-models.png" alt="/litellm: Models"></td>
+    <td width="50%"><img src="../evidence/tab-details.png" alt="/litellm: Details"></td>
+  </tr>
+</table>
 
 **Models** वह सब list करता है जो key call कर सकती है, साथ में हर model ने इस range में कितना खर्च किया (spend या नाम से sort करें, और लंबी list को छोटा करने के लिए filter में टाइप करें); **Details** में वह है जो proxy ने key के बारे में बताया, उसका LiteLLM version और database की स्थिति, और `/key/info` में कितना समय लगा। आपकी चुनी range, sort और chart अगली बार के लिए याद रखे जाते हैं, और `/litellm` pane को उसी tab पर खोलता है जिस पर आपने उसे छोड़ा था।
 
@@ -350,6 +337,7 @@ Plugin वही URL और key पढ़ता है जो Claude Code इस
 | `refresh_seconds` | 60 | पढ़ने का interval (15 से 3600)। हर turn के बाद भी पढ़ता है, ज़्यादा से ज़्यादा हर 20 s में। |
 | `warn_percent` | 80 | पहली budget warning (95% और 100% पर भी warn करता है)। |
 | `daily_alert` | 0 (बंद) | key का आज का spend इतने dollars तक पहुँचते ही warn करता है: दिन में एक toast, status line और pane। चालू होने पर usage history हर 3 मिनट में पढ़ी जाती है। |
+| `runway_alert_days` | 0 (बंद) | जब अनुमान हो कि key का budget इतने दिनों के अंदर ख़त्म हो जाएगा, तो हर budget window में एक बार warn करता है: toast, `/litellm check` और `/litellm json`। `0` इसे बंद करता है। |
 | `show_toasts` | yes | वे toasts जो budget, daily alert, expiry के क़रीब पहुँची key और failing proxy के बारे में warn करते हैं। बंद होने पर warnings status line और pane में ही रहती हैं। |
 | `show_status_line` | yes | Prompt के नीचे की line। |
 | `show_speed` | `yes` | model के जवाब की गति status line की शुरुआत में दिखाता है (`⚡ 42 tok/s · …`), **जवाब आते समय live**: आया हुआ text (4 अक्षर ≈ 1 token) पहले टुकड़े के बाद के समय से भाग दिया जाता है; step ख़त्म होने पर असली output-token गिनती मानी जाती है। जब तक कुछ मापने को न हो, कुछ नहीं दिखता, और 2 मिनट से पुरानी गति हटा दी जाती है। `/litellm debug` session का औसत भी दिखाता है। |

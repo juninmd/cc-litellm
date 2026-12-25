@@ -94,6 +94,47 @@ describe('the daily alert', () => {
   })
 })
 
+describe('the runway alert', () => {
+  const SOON = { ...standardRoutes(), '/key/info': reply(200, keyBody({ spend: 45 })) }
+  const toldOf = (toasts: string[]) => toasts.filter(text => text.startsWith('Budget runs out'))
+
+  test('is told once when the forecast enters the lead time, and remembered', { options: { runway_alert_days: 3 } }, async ($, on) => {
+    const { log, clock } = boot(on, { routes: SOON })
+
+    await start($, clock)
+    expect(toldOf(log.toasts)).toEqual(['Budget runs out in 2d 6h at $2.18/day (resets in 6d 12h)'])
+
+    await clock.advance(5 * 60_000)
+    expect(toldOf(log.toasts)).toHaveLength(1)
+  })
+
+  test('is quiet before the lead time and when off', { options: { runway_alert_days: 2 } }, async ($, on) => {
+    const { log, clock } = boot(on, { routes: SOON })
+
+    await start($, clock)
+    expect(toldOf(log.toasts)).toEqual([])
+  })
+
+  test('is off by default, even for a budget that runs out before its reset', async ($, on) => {
+    const { log, clock } = boot(on, { routes: SOON })
+
+    await start($, clock)
+    expect(toldOf(log.toasts)).toEqual([])
+  })
+
+  test('shows up in check, json and debug', { options: { runway_alert_days: 3 } }, async ($, on) => {
+    const { clock } = boot(on, { routes: SOON })
+
+    await start($, clock)
+    const check = await run($, 'check')
+    const json = JSON.parse((await run($, 'json')).text ?? '') as { alerts: { text: string }[] }
+
+    expect(check.text).toContain('Key budget: runs out in 2d 6h at $2.18/day (resets in 6d 12h)')
+    expect(json.alerts.map(item => item.text)).toContain('Key budget: runs out in 2d 6h at $2.18/day (resets in 6d 12h)')
+    expect((await run($, 'debug')).text).toContain('runway alert 3d')
+  })
+})
+
 describe('show_toasts', () => {
   const NEAR = { ...standardRoutes(), '/key/info': reply(200, keyBody({ spend: 45 })) }
 

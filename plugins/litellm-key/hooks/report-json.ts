@@ -9,6 +9,7 @@ import { runway } from './runway'
 export type JsonOptions = {
   warnPercent: number
   dailyAlert: number
+  runwayAlertDays?: number
   /** Why the reading is not fresh (the proxy failed since), when that is so: a script should know. */
   stale?: string | null
 }
@@ -42,7 +43,7 @@ const totalsJson = (totals: Totals) => ({
  */
 export const jsonReport = (snapshot: Snapshot, now: number, options: JsonOptions): string => {
   const { key, usage } = snapshot
-  const list = checkAlerts(snapshot, now, options.warnPercent, options.dailyAlert)
+  const list = checkAlerts(snapshot, now, options.warnPercent, options.dailyAlert, options.runwayAlertDays)
   const found = runway(snapshot, now)
   const room = allowance(key.budget, now)
   const today = todayOf(usage, now)

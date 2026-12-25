@@ -8,7 +8,7 @@
   <img alt="Claude Code 2.1.289" src="https://img.shields.io/badge/Claude%20Code-2.1.289%20tested-0ea5e9?style=for-the-badge">
   <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/juninmd/cc-litellm/ci.yml?branch=main&style=for-the-badge&label=CI">
   <img alt="License: MIT" src="https://img.shields.io/github/license/juninmd/cc-litellm?style=for-the-badge&color=22c55e">
-  <img alt="Versione 0.15.1" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
+  <img alt="Versione 0.16.0" src="https://img.shields.io/github/v/release/juninmd/cc-litellm?style=for-the-badge&label=version&color=f472b6"> <!-- x-release-please-version -->
 </p>
 
 <p align="center">
@@ -34,7 +34,8 @@ Un plugin per [Claude Code](https://code.claude.com) pensato per chi raggiunge i
 Questo repository è un marketplace di plugin (`cc-litellm`) con un solo plugin: [`litellm-key`](../../plugins/litellm-key).
 
 <p align="center">
-  <img src="../evidence/pane.png" alt="Il pannello /litellm accanto alla conversazione, su un vero proxy LiteLLM" width="92%">
+  <img src="../evidence/pane.png" alt="Il pannello /litellm accanto alla conversazione" width="92%">
+  <br><sub><code>dev/mock-litellm.py --scenario warning</code></sub>
 </p>
 
 ## Cosa ottieni
@@ -92,30 +93,16 @@ Se Claude Code parla già con LiteLLM, **non c'è nulla da configurare**: il plu
 
 Il pannello ha quattro schede. Overview è la dashboard qui sopra; **Usage** disegna gli ultimi 7, 14 o 30 giorni come barre, contando spesa, richieste o token, ti lascia scegliere un giorno per vederne i modelli e dice quale modello si è mosso rispetto ai giorni precedenti:
 
-```text
- 1: Overview   2: Usage   3: Models  4: Details
+<p align="center">
+  <img src="../evidence/tab-usage.png" alt="/litellm: Usage" width="92%">
+</p>
 
- Spend per day (UTC)                7d   d: 14d  30d  m: chart: spend  v: CSV
-
- $11.4                                                               ██████
-                                       ▁▁▁▁▁▁    ▇▇▇▇▇▇              ██████
-                                       ██████    ██████              ██████
-                   ▇▇▇▇▇▇              ██████    ██████    ▃▃▃▃▃▃    ██████
-         ▅▅▅▅▅▅    ██████              ██████    ██████    ██████    ██████
-    $0   ██████    ██████              ██████    ██████    ██████    ██████
-           Wed       Thu       Fri       Sat       Sun       Mon       Tue
-         $3.10     $5.40       ·       $7.90     $9.20     $4.40     $11.4
-
- Spend        $41.37 · $5.91/day
- Requests     369 · $0.112 each
- Failed       4 requests (1.1%)
- Peak day     $11.37 on Tue Oct 6
- Trend        ▲ 34% vs the 7 days before (full days)
-
- By model, last 7 days · ▲▼ vs the 7 before ─────────────────────────────────
- claude-sonnet-4-5  ▄▄▄▄▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁  52%  $21.51 ▲ 34% · 189 requests
- claude-opus-4-1    ▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  28%  $11.58 ▲ 34% · 99 requests
-```
+<table>
+  <tr>
+    <td width="50%"><img src="../evidence/tab-models.png" alt="/litellm: Models"></td>
+    <td width="50%"><img src="../evidence/tab-details.png" alt="/litellm: Details"></td>
+  </tr>
+</table>
 
 **Models** elenca ciò che la chiave può chiamare con quanto ha speso ogni modello nell'intervallo (ordina per spesa o per nome e scrivi nel filtro per restringere un elenco lungo); **Details** raggruppa ciò che il proxy ha detto della chiave, la versione di LiteLLM e lo stato del suo database, e quanto ha impiegato `/key/info`. L'intervallo, l'ordinamento e il grafico che scegli vengono ricordati per la volta dopo, e `/litellm` apre il pannello sulla scheda in cui l'avevi lasciato.
 
@@ -347,6 +334,7 @@ Tutte le opzioni sono facoltative (all'installazione Claude Code dice che sono "
 | `refresh_seconds` | 60 | Intervallo di lettura (da 15 a 3600). Legge anche dopo ogni turno, al massimo ogni 20 s. |
 | `warn_percent` | 80 | Primo avviso di budget (avvisa anche al 95% e al 100%). |
 | `daily_alert` | 0 (disattivato) | Avvisa quando la spesa di oggi della chiave raggiunge questo numero di dollari: un toast al giorno, la barra di stato e il pannello. Se attivo, lo storico di utilizzo viene letto ogni 3 minuti. |
+| `runway_alert_days` | 0 (disattivato) | Avvisa una volta per finestra di budget quando si prevede che il budget della chiave finisca entro questo numero di giorni: un toast, `/litellm check` e `/litellm json`. `0` lo disattiva. |
 | `show_toasts` | sì | I toast che avvisano del budget, dell'avviso giornaliero, di una chiave in scadenza e di un proxy che non funziona. Disattivati, gli avvisi restano nella barra di stato e nel pannello. |
 | `show_status_line` | sì | La riga sotto il prompt. |
 | `show_speed` | `yes` | Mostra la velocità di risposta del modello all'inizio della riga di stato (`⚡ 42 tok/s · …`), **dal vivo mentre la risposta arriva**: il testo arrivato (4 caratteri ≈ 1 token) sul tempo dal primo pezzo; a fine passo vale il conteggio reale dei token in uscita. Non appare nulla finché non c'è qualcosa da misurare, e una velocità più vecchia di 2 minuti viene tolta. `/litellm debug` mostra anche la media della sessione. |

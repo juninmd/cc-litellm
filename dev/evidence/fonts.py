@@ -13,9 +13,9 @@ from wcwidth import wcwidth
 
 PRIMARY = ("CascadiaMono.ttf", "CascadiaCode.ttf", "consola.ttf", "DejaVuSansMono.ttf")
 BOLD_SIBLING = {"consola.ttf": "consolab.ttf", "DejaVuSansMono.ttf": "DejaVuSansMono-Bold.ttf"}
-SYMBOLS = ("seguisym.ttf", "DejaVuSans.ttf", "segoeui.ttf")
+SYMBOLS = ("seguisym.ttf", "Symbola_hint.ttf", "DejaVuSans.ttf", "segoeui.ttf")
 EMOJI = ("seguiemj.ttf",)
-CJK = ("msgothic.ttc", "YuGothM.ttc", "msyh.ttc", "malgun.ttf", "simsun.ttc")
+CJK = ("msgothic.ttc", "YuGothM.ttc", "msyh.ttc", "malgun.ttf", "simsun.ttc", "NotoSansCJK-Regular.ttc", "ipag.ttf")
 UI = ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf")
 LINE_HEIGHT = 1.28  # of the font px; Cascadia's own 1.37 looks airy on screenshots
 BASIC = ImageFont.Layout.BASIC  # no raqm in the wheels; basic keeps advances exact
@@ -27,7 +27,8 @@ def font_dirs() -> tuple[Path, ...]:
     dirs = [Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"]
     if local:
         dirs.append(Path(local) / "Microsoft" / "Windows" / "Fonts")
-    dirs += [Path("/usr/share/fonts/truetype/dejavu"), Path("/Library/Fonts")]
+    dirs += [Path("/Library/Fonts"), Path.home() / ".local/share/fonts"]
+    dirs += sorted(p for p in Path("/usr/share/fonts").rglob("*") if p.is_dir())  # one directory per package
     return tuple(d for d in dirs if d.is_dir())
 
 
@@ -93,7 +94,7 @@ class FontSet:
         cp = ord(ch)
         wide = ncols == 2 or wcwidth(ch) == 2
         order: list[tuple[tuple[str, ...], bool, bool]] = [(PRIMARY, False, True)]
-        tail = [(SYMBOLS[:1], False, False), (CJK, False, False), (EMOJI, True, False), (SYMBOLS[1:], False, False)]
+        tail = [(SYMBOLS[:2], False, False), (CJK, False, False), (EMOJI, True, False), (SYMBOLS[2:], False, False)]
         if wide:
             order = [(EMOJI, True, False), (CJK, False, False), (SYMBOLS, False, False)]
         else:

@@ -20,7 +20,7 @@ const REPORTS = 'overview, usage, models, details, pace, compare, csv, json'
 type Named = { build: (snapshot: Snapshot, now: number) => string; what: string; needsUsage: boolean }
 
 /** `name` as a report (none given: the tab that is showing); null for a name that is no report. */
-const namedReport = (name: string, tab: ViewName, range: number, config: TextOptions & { dailyAlert: number }): Named | null => {
+const namedReport = (name: string, tab: ViewName, range: number, config: TextOptions & { dailyAlert: number; runwayAlertDays?: number }): Named | null => {
   switch (name.toLowerCase()) {
     case '':
       return { build: textOf(tab, range, config), what: TAB_WHAT[tab], needsUsage: tab === 'usage' }
@@ -42,7 +42,12 @@ const namedReport = (name: string, tab: ViewName, range: number, config: TextOpt
       return { build: snapshot => usageCsv(snapshot, range), what: `${range} days as CSV`, needsUsage: true }
     case 'json':
       return {
-        build: (snapshot, now) => jsonReport(snapshot, now, { warnPercent: config.warnPercent, dailyAlert: config.dailyAlert }),
+        build: (snapshot, now) =>
+          jsonReport(snapshot, now, {
+            warnPercent: config.warnPercent,
+            dailyAlert: config.dailyAlert,
+            runwayAlertDays: config.runwayAlertDays,
+          }),
         what: 'the JSON',
         needsUsage: false,
       }
