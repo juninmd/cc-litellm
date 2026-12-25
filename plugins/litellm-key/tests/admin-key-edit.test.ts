@@ -117,6 +117,7 @@ describe('/litellm key set', () => {
     expect(await text('alice-ci --rpm abc --yes')).toContain('--rpm must be')
     expect(await text('alice-ci --models ,, --yes')).toContain('--models takes model names')
     expect(await text('alice-ci --expires 5x --yes')).toContain('--expires must be')
+    expect(await text('alice-ci --expires 3M --yes')).toContain('--expires 3M could be months or minutes')
     expect(await text('alice-ci --alias "bad alias" --yes')).toContain('--alias is not a valid')
     expect(await text('--rpm 5 --yes')).toContain('Which key')
     expect(await text('ghost --rpm 5 --yes')).toContain('No key with the alias "ghost"')
