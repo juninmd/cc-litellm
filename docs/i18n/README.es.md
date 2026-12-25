@@ -34,7 +34,8 @@ Un plugin de [Claude Code](https://code.claude.com) para quienes acceden a sus m
 Este repositorio es un marketplace de plugins (`cc-litellm`) con un único plugin: [`litellm-key`](../../plugins/litellm-key).
 
 <p align="center">
-  <img src="../evidence/pane.png" alt="El panel /litellm junto a la conversación, frente a un proxy LiteLLM real" width="92%">
+  <img src="../evidence/pane.png" alt="El panel /litellm junto a la conversación" width="92%">
+  <br><sub><code>dev/mock-litellm.py --scenario warning</code></sub>
 </p>
 
 ## Qué obtienes
@@ -93,30 +94,16 @@ Si Claude Code ya se comunica con LiteLLM, **no hay nada que configurar**: el pl
 
 El panel tiene cuatro pestañas. Overview es el panel de arriba; **Usage** dibuja los últimos 7, 14 o 30 días en barras, contando gasto, solicitudes o tokens, te deja elegir un día para ver sus modelos y dice qué modelo se movió frente a los días anteriores:
 
-```text
- 1: Overview   2: Usage   3: Models  4: Details
+<p align="center">
+  <img src="../evidence/tab-usage.png" alt="/litellm: Usage" width="92%">
+</p>
 
- Spend per day (UTC)                7d   d: 14d  30d  m: chart: spend  v: CSV
-
- $11.4                                                               ██████
-                                       ▁▁▁▁▁▁    ▇▇▇▇▇▇              ██████
-                                       ██████    ██████              ██████
-                   ▇▇▇▇▇▇              ██████    ██████    ▃▃▃▃▃▃    ██████
-         ▅▅▅▅▅▅    ██████              ██████    ██████    ██████    ██████
-    $0   ██████    ██████              ██████    ██████    ██████    ██████
-           Wed       Thu       Fri       Sat       Sun       Mon       Tue
-         $3.10     $5.40       ·       $7.90     $9.20     $4.40     $11.4
-
- Spend        $41.37 · $5.91/day
- Requests     369 · $0.112 each
- Failed       4 requests (1.1%)
- Peak day     $11.37 on Tue Oct 6
- Trend        ▲ 34% vs the 7 days before (full days)
-
- By model, last 7 days · ▲▼ vs the 7 before ─────────────────────────────────
- claude-sonnet-4-5  ▄▄▄▄▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁  52%  $21.51 ▲ 34% · 189 requests
- claude-opus-4-1    ▄▄▄▄▄▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  28%  $11.58 ▲ 34% · 99 requests
-```
+<table>
+  <tr>
+    <td width="50%"><img src="../evidence/tab-models.png" alt="/litellm: Models"></td>
+    <td width="50%"><img src="../evidence/tab-details.png" alt="/litellm: Details"></td>
+  </tr>
+</table>
 
 **Models** lista lo que la clave puede invocar con lo que gastó cada modelo en el período (ordena por gasto o por nombre, y escribe en el filtro para acotar una lista larga); **Details** agrupa lo que el proxy dijo de la clave, la versión y el estado de la base de datos de LiteLLM, y cuánto tardó `/key/info`. El período, el orden y el gráfico que eliges se guardan para la próxima vez, y `/litellm` abre el panel en la pestaña en que lo dejaste.
 
@@ -350,6 +337,7 @@ Todas las opciones son opcionales (Claude Code avisa al instalar que están "not
 | `refresh_seconds` | 60 | Intervalo de lectura (de 15 a 3600). También lee después de cada turno, como máximo cada 20 s. |
 | `warn_percent` | 80 | Primera advertencia de presupuesto (también avisa al 95% y al 100%). |
 | `daily_alert` | 0 (desactivada) | Avisa cuando el gasto de hoy de la clave llega a esa cantidad de dólares: un toast por día, la línea de estado y el panel. Con ella activa, el historial de uso se lee cada 3 minutos. |
+| `runway_alert_days` | 0 (desactivada) | Avisa una vez por ventana de presupuesto cuando se prevé que la clave se quede sin presupuesto en ese número de días o menos: un toast, `/litellm check` y `/litellm json`. `0` la desactiva. |
 | `show_toasts` | sí | Los toasts que avisan del presupuesto, de la alerta diaria, de una clave que va a vencer y de un proxy que falla. Desactivados, los avisos quedan en la línea de estado y en el panel. |
 | `show_status_line` | sí | La línea bajo el prompt. |
 | `show_speed` | `yes` | Muestra la velocidad de respuesta del modelo al inicio de la línea de estado (`⚡ 42 tok/s · …`), **en vivo mientras llega la respuesta**: el texto que llega (4 caracteres ≈ 1 token) sobre el tiempo desde el primer fragmento, y al terminar el paso vale el recuento real de tokens de salida. No muestra nada hasta que hay algo que medir, y una velocidad de más de 2 minutos se retira. `/litellm debug` muestra además la media de la sesión. |

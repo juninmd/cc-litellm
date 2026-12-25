@@ -1,13 +1,17 @@
 # term_shot: terminal screenshots for documentation evidence
 
-Drives a TUI in a real Windows ConPTY, mirrors its output into a `pyte` screen, and renders the screen to
+Drives a TUI in a real pseudo-terminal (ConPTY on Windows, a pty on Linux and macOS), mirrors its output into a `pyte` screen, and renders the screen to
 `<name>.png` (dark or light window with macOS-style chrome, 2x scale) plus `<name>.txt` (plain text of the same screen).
 Everything is deterministic and scripted, so the screenshots can be regenerated whenever the UI changes.
 
 ## Run
 
-Needs Windows 10 1809+ (ConPTY) and [`uv`](https://docs.astral.sh/uv/). Dependencies (`pywinpty`, `pyte`, `pillow`,
-`fonttools`) come from the PEP 723 header of `term_shot.py`; nothing is installed globally. Tested on Python 3.12 and 3.14.
+Needs [`uv`](https://docs.astral.sh/uv/) and Windows 10 1809+, Linux or macOS (not tested there yet). Dependencies
+(`pywinpty` or `ptyprocess`, `pyte`, `pillow`, `fonttools`) come from the PEP 723 header of `term_shot.py`; nothing is
+installed globally. Tested on Python 3.12 and 3.14.
+
+On Linux, install the fonts first so the shots match the ones taken on Windows:
+`apt-get install fonts-cascadia-code fonts-symbola fonts-noto-cjk`.
 
 ```bash
 uv run dev/evidence/term_shot.py --script dev/evidence/steps/example.json --out shots \
@@ -69,9 +73,11 @@ What it takes to start Claude Code at the prompt with an isolated config (your r
 ## Rendering notes and known limits
 
 - **Fonts**: Cascadia Mono (variable; bold via its `Bold` axis), else Consolas / DejaVu Sans Mono, found in
-  `C:\Windows\Fonts` and `%LOCALAPPDATA%\Microsoft\Windows\Fonts`. The font size is snapped so the advance is exactly an
+  `C:\Windows\Fonts`, `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, `/usr/share/fonts`, `~/.local/share/fonts` and
+  `/Library/Fonts`. The font size is snapped so the advance is exactly an
   integer cell width; every glyph sits on that grid. Missing glyphs fall back per character to Segoe UI Symbol, MS Gothic
-  / Yu Gothic (CJK) and Segoe UI Emoji (color, for wide emoji). `--selftest` fails if any glyph has no font.
+  / Yu Gothic (CJK) and Segoe UI Emoji (color, for wide emoji); on Linux to Symbola (emoji in one color), Noto Sans CJK or
+  IPA Gothic. `--selftest` fails if any glyph has no font.
 - Fallback glyphs are proportional: they are centered in their cell(s) and shrunk if too wide, so `⚠ ⏸ ✻` look smaller
   than text, as they do in Windows Terminal.
 - Box drawing (`─│╭╮╰╯┌┐└┘├┤┬┴┼`, heavy, `═║`) and block elements (`█▀▄▌▐░▒▓`, eighths, quadrants) are drawn
@@ -86,17 +92,22 @@ What it takes to start Claude Code at the prompt with an isolated config (your r
 - `resize` shrinking drops the top rows (a `pyte` behavior); it relies on the app repainting after the pty resize.
 - A screen that never rests (spinner) is captured after the 5 s `settle` limit.
 - `.cmd` / `.bat` commands (npm shims) run through `cmd /c`; paths with spaces there are untested.
-- Windows only (ConPTY).
 
 ## Files
 
-`term_shot.py` CLI, `steps.py` step parsing and execution, `pty_session.py` ConPTY session, `vt.py` pyte plumbing,
+`term_shot.py` CLI, `steps.py` step parsing and execution, `pty_session.py` pseudo-terminal session, `vt.py` pyte plumbing,
 `render.py` + `glyphs.py` + `fonts.py` + `themes.py` rendering (`render.render_screen(screen, title, theme) -> PIL.Image`),
 `selftest.py`, `seed_claude_home.py`, `steps/example.json`.
 
+## The pane, tab by tab (mock proxy, no Docker)
+
+`steps/tabs.json` takes `statusline.png`, `pane.png`, `tab-usage.png`, `tab-models.png` and `tab-details.png`. Run the
+example above with `--script dev/evidence/steps/tabs.json --rows 48`: the `warning` scenario has the 30 days of history
+that the local lab does not.
+
 ## The README walkthrough (real LiteLLM, real Claude Code)
 
-`steps/walkthrough-1..5.json` produced every terminal screenshot in the root README, against the local lab
+`steps/walkthrough-1..5.json` produced the other terminal screenshots of the root README, against the local lab
 ([`dev/litellm`](../litellm/README.md)) with the committed mock config, so no provider key or cluster routing is involved.
 
 ```bash

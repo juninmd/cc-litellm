@@ -1,10 +1,11 @@
-"""Run a command in a Windows ConPTY and mirror its output into a pyte screen."""
+"""Run a command in a pseudo-terminal (ConPTY on Windows, a pty elsewhere) and mirror it into a pyte screen."""
 from __future__ import annotations
 
 import hashlib
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -12,9 +13,13 @@ import time
 from collections.abc import Mapping
 from contextlib import suppress
 
-from winpty import PtyProcess
-
 from vt import Terminal
+
+WINDOWS = sys.platform == "win32"
+if WINDOWS:
+    from winpty import PtyProcess
+else:  # same interface: pywinpty copied it from ptyprocess
+    from ptyprocess import PtyProcessUnicode as PtyProcess
 
 # One write per key so a TUI sees typing, not a paste; escape sequences stay whole.
 _KEY_TOKENS = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|O.|.)|.", re.S)
@@ -115,7 +120,12 @@ class Session:
         self.proc.setwinsize(rows, cols)
 
     def kill_tree(self) -> None:
-        if self.proc.pid:
+        if not self.proc.pid:
+            return
+        if not WINDOWS:  # ptyprocess starts the child in its own session, so its group is the tree
+            with suppress(ProcessLookupError):
+                os.killpg(self.proc.pid, signal.SIGKILL)
+        else:
             subprocess.run(["taskkill", "/PID", str(self.proc.pid), "/T", "/F"], capture_output=True, timeout=15)
 
     def stop(self, grace: float = 5.0) -> None:
