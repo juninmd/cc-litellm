@@ -103,6 +103,39 @@ describe('what the listing and the grant read from the proxy', () => {
     expect(fake.writes()).toHaveLength(0)
   })
 
+  // The proxy lists every alias that holds "eng", the newest team first: the plain "eng" comes after all of these.
+  const squads = (count: number) => Array.from({ length: count }, (_, at) => ({ team_id: `s${at}`, team_alias: `eng-squad-${at}`, spend: 0, max_budget: 10 }))
+
+  test('a team is found by its alias behind newer teams whose alias holds it, on any page', async () => {
+    for (const count of [6, 100, 230]) {
+      const fake = fakeProxy({ teams: [{ team_id: 't-eng', team_alias: 'eng', spend: 1, max_budget: 10 }, ...squads(count)] })
+      const { text } = await run(depsOf(fake), 'grant', '5 --team eng --yes')
+
+      expect(text).toContain('team "eng" now has a budget of $15.00')
+      expect(fake.writes().map(call => call.body)).toEqual([{ team_id: 't-eng', max_budget: 15 }])
+    }
+  })
+
+  test('a second team with the alias is seen on a later page too: no budget goes to a guess', async () => {
+    const teams = [{ team_id: 'old', team_alias: 'eng', spend: 1, max_budget: 10 }, ...squads(120), { team_id: 'new', team_alias: 'eng', spend: 1, max_budget: 10 }]
+    const fake = fakeProxy({ teams })
+    const { text } = await run(depsOf(fake), 'grant', '5 --team eng --yes')
+
+    expect(text).toContain('Several teams share the alias "eng"')
+    expect(fake.writes()).toHaveLength(0)
+  })
+
+  test('an alias too common to look through asks for the id, and a list that fails says why', async () => {
+    const many = fakeProxy({ teams: squads(1001) })
+
+    expect((await run(depsOf(many), 'keys', '--team eng')).text).toContain('use the team id')
+
+    const fake = fakeProxy()
+    const send: typeof fake.send = (url, init) => (url.includes('/v2/team/list') ? Promise.resolve({ status: 500, text: '{"error":{"message":"db is down"}}' }) : fake.send(url, init))
+
+    expect((await run(depsOf(fake, {}, { send }), 'keys', '--team eng')).text).toContain('The proxy answered 500: db is down')
+  })
+
   test('an expiry without a zone is UTC, like the rest of the proxy dates', () => {
     const row = rowOf({ token: hashOf(1), expires: '2026-10-03T12:00:00' })
 
