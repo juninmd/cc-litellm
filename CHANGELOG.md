@@ -2,6 +2,14 @@
 
 <!-- Written by release-please from Conventional Commits (see RELEASING.md). Edit the release PR, not this file. -->
 
+## [0.16.1](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.16.0...litellm-key--v0.16.1) (2026-12-25)
+
+
+### Fixed
+
+* **litellm-key:** ask whether 1M is a month or a minute instead of taking a minute ([#59](https://github.com/juninmd/cc-litellm/issues/59)) ([82b4dd7](https://github.com/juninmd/cc-litellm/commit/82b4dd70db5556bc8efa09b32f51935f090b5df1))
+* **litellm-key:** find a team by its alias behind others that contain it ([#58](https://github.com/juninmd/cc-litellm/issues/58)) ([70a7965](https://github.com/juninmd/cc-litellm/commit/70a79658e559ee8db34a065775cac3755a289da3))
+
 ## [0.16.0](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.15.1...litellm-key--v0.16.0) (2026-12-24)
 
 
