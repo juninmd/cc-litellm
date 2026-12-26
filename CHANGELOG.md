@@ -2,6 +2,13 @@
 
 <!-- Written by release-please from Conventional Commits (see RELEASING.md). Edit the release PR, not this file. -->
 
+## [0.16.2](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.16.1...litellm-key--v0.16.2) (2026-12-26)
+
+
+### Fixed
+
+* **litellm-key:** show the router's catch-all fallback for a model without its own chain ([#60](https://github.com/juninmd/cc-litellm/issues/60)) ([0bc65d8](https://github.com/juninmd/cc-litellm/commit/0bc65d8dfdd200fd3b11f17ef7ae429dfb3d1eff))
+
 ## [0.16.1](https://github.com/juninmd/cc-litellm/compare/litellm-key--v0.16.0...litellm-key--v0.16.1) (2026-12-25)
 
 
