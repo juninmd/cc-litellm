@@ -52,6 +52,7 @@ export type Chain = { from: string; to: string[] }
 export type Fallbacks = {
   general: Chain[]
   contextWindow: Chain[]
+  contentPolicy: Chain[]
   strategy: string | null
   allowedFails: number | null
   cooldownSeconds: number | null
@@ -225,6 +226,7 @@ export const readFallbacks = async (admin: Admin): Promise<Outcome<Fallbacks>> =
   return ok({
     general: chains(current.fallbacks),
     contextWindow: chains(current.context_window_fallbacks),
+    contentPolicy: chains(current.content_policy_fallbacks),
     strategy: str(current.routing_strategy),
     allowedFails: num(current.allowed_fails),
     cooldownSeconds: num(current.cooldown_time),

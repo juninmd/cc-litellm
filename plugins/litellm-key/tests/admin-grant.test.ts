@@ -159,6 +159,32 @@ describe('/litellm fallbacks', () => {
     expect(text).not.toContain('→ cloud/openrouter-zdr')
   })
 
+  test('the catch-all chain answers for a model without one of its own, and only for those', async () => {
+    const fallbacks = {
+      fallbacks: [{ '*': ['cloud/mini'] }, { 'cloud/auto': ['cloud/auto-long'] }],
+      context_window_fallbacks: [{ '*': ['cloud/million'] }],
+    }
+    const show = async (filter: string) => (await run(depsOf(fakeProxy({ fallbacks })), 'fallbacks', filter)).text
+
+    // The router tries it after the named ones, whatever its place in the config.
+    expect(await show('')).toContain('  cloud/auto       → cloud/auto-long\n  any other model  → cloud/mini')
+    expect(await show('cloud/haiku')).toContain('any other model  → cloud/mini')
+    expect(await show('*')).toContain('any other model  → cloud/mini')
+
+    const own = await show('cloud/auto')
+    expect(own).toContain('cloud/auto       → cloud/auto-long')
+    expect(own).not.toContain('cloud/mini')
+    expect(own).toContain('any other model  → cloud/million')
+  })
+
+  test('shows where a request goes when the provider refuses its content', async () => {
+    const fake = fakeProxy({ fallbacks: { content_policy_fallbacks: [{ 'cloud/auto': ['cloud/mini'] }] } })
+    const { text } = await run(depsOf(fake), 'fallbacks', '')
+
+    expect(text).toContain('Content policy fallbacks')
+    expect(text).toContain('cloud/auto  → cloud/mini')
+  })
+
   test('says so when no fallbacks are configured', async () => {
     const fake = fakeProxy({ fallbacks: { routing_strategy: 'least-busy' } })
 
